@@ -1,0 +1,141 @@
+PlayWorth 데이터 기초 분석 결과
+========================================
+
+1. 전체 데이터 크기
+행 개수: 89,618
+열 개수: 47
+
+2. 열 이름과 자료형
+                    열 이름     자료형
+                   appid   int64
+                    name     str
+            release_date     str
+            required_age   int64
+                   price float64
+               dlc_count   int64
+    detailed_description     str
+          about_the_game     str
+       short_description     str
+                 reviews     str
+            header_image     str
+                 website     str
+             support_url     str
+           support_email     str
+                 windows    bool
+                     mac    bool
+                   linux    bool
+        metacritic_score   int64
+          metacritic_url     str
+            achievements   int64
+         recommendations   int64
+                   notes     str
+     supported_languages     str
+    full_audio_languages     str
+                packages     str
+              developers     str
+              publishers     str
+              categories     str
+                  genres     str
+             screenshots     str
+                  movies     str
+              user_score   int64
+              score_rank float64
+                positive   int64
+                negative   int64
+        estimated_owners     str
+average_playtime_forever   int64
+ average_playtime_2weeks   int64
+ median_playtime_forever   int64
+  median_playtime_2weeks   int64
+                discount   int64
+                peak_ccu   int64
+                    tags     str
+           pct_pos_total   int64
+       num_reviews_total   int64
+          pct_pos_recent   int64
+      num_reviews_recent   int64
+
+3. 열별 결측값 개수와 비율
+                          결측값 개수  결측값 비율(%)
+appid                          0   0.000000
+name                           0   0.000000
+release_date                   0   0.000000
+required_age                   0   0.000000
+price                          0   0.000000
+dlc_count                      0   0.000000
+detailed_description         197   0.219822
+about_the_game               220   0.245486
+short_description            120   0.133902
+reviews                    79217  88.394073
+header_image                   0   0.000000
+website                    48504  54.123056
+support_url                45508  50.779977
+support_email              10820  12.073467
+windows                        0   0.000000
+mac                            0   0.000000
+linux                          0   0.000000
+metacritic_score               0   0.000000
+metacritic_url             86071  96.042090
+achievements                   0   0.000000
+recommendations                0   0.000000
+notes                      72975  81.428954
+supported_languages            0   0.000000
+full_audio_languages           0   0.000000
+packages                       0   0.000000
+developers                     0   0.000000
+publishers                     0   0.000000
+categories                     0   0.000000
+genres                         0   0.000000
+screenshots                    0   0.000000
+movies                         0   0.000000
+user_score                     0   0.000000
+score_rank                 89579  99.956482
+positive                       0   0.000000
+negative                       0   0.000000
+estimated_owners               0   0.000000
+average_playtime_forever       0   0.000000
+average_playtime_2weeks        0   0.000000
+median_playtime_forever        0   0.000000
+median_playtime_2weeks         0   0.000000
+discount                       0   0.000000
+peak_ccu                       0   0.000000
+tags                           0   0.000000
+pct_pos_total                  0   0.000000
+num_reviews_total              0   0.000000
+pct_pos_recent                 0   0.000000
+num_reviews_recent             0   0.000000
+
+4. 중복 데이터
+중복 행 개수: 0
+
+5. 플레이타임 관련 열과 기초 통계량
+플레이타임 관련 열: average_playtime_forever, average_playtime_2weeks, median_playtime_forever, median_playtime_2weeks
+       average_playtime_forever  average_playtime_2weeks  median_playtime_forever  median_playtime_2weeks
+count              8.961800e+04             89618.000000             8.961800e+04            89618.000000
+mean               1.149119e+02                 5.032694             1.147559e+02                5.301814
+std                6.814748e+03               181.100334             8.806711e+03              189.591095
+min                0.000000e+00                 0.000000             0.000000e+00                0.000000
+25%                0.000000e+00                 0.000000             0.000000e+00                0.000000
+50%                0.000000e+00                 0.000000             0.000000e+00                0.000000
+75%                0.000000e+00                 0.000000             0.000000e+00                0.000000
+max                1.462997e+06             18568.000000             1.462997e+06            18568.000000
+
+6. 플레이타임이 0인 데이터 (열별, 전체 행 기준)
+average_playtime_forever: 81,608개 (91.06%)
+average_playtime_2weeks: 88,901개 (99.20%)
+median_playtime_forever: 81,608개 (91.06%)
+median_playtime_2weeks: 88,901개 (99.20%)
+
+7. 가격 관련 기초 통계량
+가격 열: price
+count    89618.000000
+mean         7.309623
+std         13.331073
+min          0.000000
+25%          0.990000
+50%          4.990000
+75%          9.990000
+max        999.980000
+
+8. 무료 게임
+무료 게임 개수: 14,160개 (15.80%)

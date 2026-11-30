@@ -1,0 +1,64 @@
+PlayWorth 2025년 가격 예측 최종 시험 평가
+==============================================================
+
+데이터 및 분할
+2024년 5월 원본 행 수: 83,646
+2025년 3월 원본 행 수: 89,618
+appid 내부 결합 행 수: 74,736
+2024년 가격 양수가 아니어서 제외: 11,321
+유효하지 않은 2025년 목표 가격 제외: 0
+가격 0인 2025년 게임(유지): 345
+학습용 데이터: 50,732개 (80%)
+시험용 데이터: 12,683개 (20%)
+random_state=42; 기존 데이터 순서와 동일한 train_test_split을 사용했습니다.
+appid 자료형: 2024년 int64, 2025년 int64
+중복 appid: {'may_2024': 0, 'march_2025': 0}
+리스트 파싱 실패 수: {'genres': 0, 'categories': 0, 'supported_languages': 0}
+
+학습·전처리
+모델은 학습용 전체 자료에만 fit했고, 시험 자료는 predict에만 사용했습니다.
+알고리즘: RandomForestRegressor; 하이퍼파라미터: {'n_estimators': 80, 'min_samples_split': 2, 'min_samples_leaf': 1, 'max_features': 0.7, 'max_depth': 18}
+기준 날짜: 2024-05-31; 예측 대상 기간: 2025-03 dataset snapshot
+원본 입력 변수: ['price_2024', 'release_date', 'required_age', 'dlc_count', 'achievements', 'windows', 'mac', 'linux', 'genres', 'categories', 'supported_languages', 'pct_pos_total', 'num_reviews_total']
+출시 후 경과 일수·장르·카테고리·지원 언어 수·리뷰 파생 변수는 price_features.py의 공통 Pipeline에서 생성했습니다.
+
+기존 교차검증 참고값 (최종 시험값과 구분)
+학습용 5-fold CV 평균 R²: 0.799262065226
+
+최종 시험 자료 모델 성능
+{
+  "r2": 0.7235129358976777,
+  "mae": 1.709650433999564,
+  "rmse": 6.561089351420748,
+  "changed_mae": 5.093838762988807,
+  "changed_rmse": 11.492079126445157,
+  "unchanged_mae": 0.8285440619483052,
+  "changed_games": 2620,
+  "unchanged_games": 10063
+}
+
+최종 시험 자료 Persistence Baseline 성능
+{
+  "r2": 0.5711391769705232,
+  "mae": 1.4110320901994797,
+  "rmse": 8.171404907149538,
+  "changed_mae": 6.8305801526717564,
+  "changed_rmse": 17.97865015651569,
+  "unchanged_mae": 0.0,
+  "changed_games": 2620,
+  "unchanged_games": 10063
+}
+
+최종 시험 R² 0.80 이상: 미달성 (판정에 사용한 원값: 0.723512935897678)
+시험 결과를 바탕으로 추가 튜닝, 모델 변경, 이상치 제거 또는 분할 변경을 하지 않았습니다.
+
+한계
+두 시점 가격의 단위·통화·정의가 같은지는 확인되지 않았습니다.
+두 시점의 자료만 사용했으므로 실제 미래 가격에 대한 시간적 일반화 성능은 검증되지 않았습니다.
+시험 R²는 독립된 holdout 성능이며, 기존 CV 평균 R²와 서로 다른 평가값입니다.
+
+저장된 전체 Pipeline은 joblib.load() 후 원본 입력 행을 바로 예측할 수 있습니다.
+모델 파일: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\models\price_model.joblib
+모델 메타데이터: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\models\price_model_metadata.json
+평가 비교 CSV: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\final_evaluation_comparison.csv
+전체 결과 텍스트: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\final_evaluation_result.txt

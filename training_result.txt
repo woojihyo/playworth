@@ -1,0 +1,45 @@
+PlayWorth 1차 회귀 모델 교차검증 비교 결과
+=======================================================
+입력 데이터: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\dataset\filtered_games.csv
+전체 행 수: 6,970
+학습용 행 수: 5,576 (80%)
+최종 시험용 행 수: 1,394 (20%)
+최종 시험용 데이터는 이번 모델 비교나 평가에 사용하지 않았습니다.
+
+예측 대상: playtime_hours (시간)
+입력 열: price, required_age, dlc_count, achievements, windows, mac, linux, release_date, genres, categories, supported_languages, pct_pos_total, num_reviews_total
+metacritic_score, tags, appid, name 및 원본 플레이타임 열은 사용하지 않았습니다.
+
+리스트 문자열 파싱 실패 수 (결측값은 실패 수에 포함하지 않음):
+  genres: 0
+  categories: 0
+  supported_languages: 0
+release_date 변환 실패/결측 수: 0
+
+날짜 기준 가정: 2025-03-31 기준 출시 후 경과 일수입니다. 실제 데이터 수집일이라고 단정하지 않습니다.
+genres와 categories의 범주 인코딩, 결측값 대체, 스케일링은 각 교차검증 학습 fold에서만 학습했습니다.
+지원 언어 목록은 개수로 변환했고, 지원 언어의 원-핫 인코딩은 하지 않았습니다.
+num_reviews_total은 log1p 변환했습니다. 리뷰 수가 0 이하인 행의 pct_pos_total은 결측값으로 두고 학습 fold의 중앙값으로 대체했습니다.
+
+교차검증: 학습 데이터 내 5-fold, shuffle=True, random_state=42
+평가 지표는 모두 원래 시간 단위 기준입니다. log1p 목표값 모델은 예측 후 expm1으로 복원합니다.
+표준편차는 fold 점수의 표본 표준편차(ddof=1)입니다.
+이상치를 삭제하지 않았고, 하이퍼파라미터 최적화도 하지 않았습니다.
+
+교차검증 결과:
+                    model target_transform  r2_mean  r2_std  mae_mean_hours  mae_std_hours  rmse_mean_hours  rmse_std_hours
+           DummyRegressor         original  -0.0108  0.0238         34.3812         5.6722         385.8439        251.0868
+           DummyRegressor            log1p  -0.0075  0.0108         22.4110         6.9778         386.1092        251.4726
+         LinearRegression         original  -0.3104  0.6384         50.6801         3.1489         395.7816        242.0257
+         LinearRegression            log1p  -0.7625  1.6964         22.1390         5.5353         399.4201        230.6068
+      KNeighborsRegressor         original  -2.0702  3.9404         33.9404         9.4082         449.6822        211.7217
+      KNeighborsRegressor            log1p   0.0169  0.0384         21.3816         7.0260         385.1491        252.5979
+    DecisionTreeRegressor         original -34.1677 75.8638         37.3983         5.8439         557.1796        192.2223
+    DecisionTreeRegressor            log1p -11.1335 17.8440         47.8064        27.2536         691.8444        376.4848
+    RandomForestRegressor         original  -3.4984  7.5548         34.1572         5.5525         439.0974        198.3937
+    RandomForestRegressor            log1p   0.0125  0.0307         20.9217         7.0570         385.3921        252.3870
+GradientBoostingRegressor         original  -1.0780  1.3720         38.7517        11.8496         467.5596        263.3783
+GradientBoostingRegressor            log1p   0.0143  0.0364         20.9595         7.2768         385.4456        252.5866
+
+CSV 비교표 저장 위치: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\model_comparison.csv
+텍스트 결과 저장 위치: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\training_result.txt

@@ -1,0 +1,27 @@
+{
+  "best_params": {
+    "n_estimators": 80,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1,
+    "max_features": 0.7,
+    "max_depth": 15
+  },
+  "selection_metric": "mean_5_fold_cross_validation_r2",
+  "randomized_search": {
+    "n_iter": 12,
+    "random_state": 42,
+    "scoring": "r2",
+    "cv_splits": 5
+  },
+  "best_cv_metrics": {
+    "r2_mean": 0.7956375758782832,
+    "r2_std": 0.0475213424793466,
+    "mae_mean": 1.6612541786390682,
+    "mae_std": 0.07140298410299468,
+    "rmse_mean": 5.921532920159902,
+    "rmse_std": 0.8681933866300217,
+    "changed_mae_mean": 5.141624586793899,
+    "changed_mae_std": 0.14599788743624956
+  },
+  "test_set_evaluated": false
+}

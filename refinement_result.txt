@@ -1,0 +1,69 @@
+PlayWorth 2025년 게임 가격 예측 정밀 튜닝 결과
+====================================================================
+
+데이터 및 처리 확인
+2024년 원본 행 수: 83,646
+2025년 원본 행 수: 89,618
+appid 일대일 내부 결합 행 수: 74,736
+appid 자료형: 2024년 int64, 2025년 int64
+appid 결측: 2024년 0, 2025년 0
+중복 appid 행: 2024년 0, 2025년 0
+2024년 가격 양수가 아니어서 제외: 11,321
+2025년 목표 가격 결측/음수로 제외: 0
+목표값에 보존된 2025년 가격 0 게임: 345
+가격 단위와 정의가 두 시점에서 동일한지는 확인되지 않았습니다.
+
+입력 변수 및 전처리
+2024년 정보만 모델 입력에 사용했고 appid/name은 입력에서 제외했습니다.
+2025년 파일에서는 appid와 목표 price만 읽었습니다.
+출시일은 2024-05-31 기준 경과 일수로 변환했습니다.
+genres/categories는 ast.literal_eval 후 fold 내부에서 다중 레이블 인코딩했습니다.
+supported_languages는 리스트 길이, 리뷰 수는 log1p로 변환했습니다.
+결측값 대체·스케일링·범주 인코딩은 Pipeline 안에서 fold별로 fit했습니다.
+리스트 파싱 실패: {'genres': 0, 'categories': 0, 'supported_languages': 0}
+출시일 변환 실패/결측: 0
+리뷰 수가 결측 또는 0 이하이면 긍정 평가 비율을 결측으로 처리했습니다.
+
+데이터 분할 및 검증
+학습용 데이터: 50,732개 (기대값 50,732)
+최종 시험용 데이터: 12,683개
+동일 순서의 80/20 분할과 random_state=42를 사용했습니다.
+KFold(n_splits=5, shuffle=True, random_state=42)를 두 탐색과 비교에 재사용했습니다.
+최종 시험용 데이터는 열거나 평가하거나 모델 선택에 사용하지 않았습니다.
+
+탐색 범위
+Random Forest: n_estimators [80, 150, 250], max_depth [12, 15, 18, 21],
+  min_samples_split [2], min_samples_leaf [1], max_features [0.5, 0.6, 0.7, 0.8, 0.9], n_iter=12
+Extra Trees: n_estimators [80, 150, 250], max_depth [15, 25, None],
+  min_samples_split [2, 5], min_samples_leaf [1, 2], max_features [0.7, 1.0], n_iter=8
+두 탐색 모두 random_state=42, scoring='r2', verbose=2를 사용했습니다.
+탐색 n_jobs=1, pre_dispatch=1이며 RF/Extra Trees 내부에서만 n_jobs=-1입니다.
+Random Forest 탐색 중간 결과: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\refinement_random_forest_search.csv
+Extra Trees 탐색 중간 결과: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\refinement_extra_trees_search.csv
+
+1차 튜닝 Random Forest 재현 확인
+기존 저장 R²: 0.795637575878
+동일 분할·동일 CV로 재평가한 R²: 0.795637575878
+차이 (재평가 - 저장 기록): +0
+기존 기록과 동일하며, 허용 오차 내에서 재현되었습니다.
+
+모델별 동일 5-fold 평가 (평균 및 표본 표준편차):
+                                  r2_mean   r2_std  mae_mean  mae_std  rmse_mean  rmse_std  changed_mae_mean  changed_mae_std  changed_rmse_mean  changed_rmse_std  unchanged_mae_mean  unchanged_mae_std  changed_validation_games  unchanged_validation_games
+Persistence Baseline             0.571232 0.182615  1.400073 0.082986   8.308484  0.837010          6.949219         0.310684          18.508212          1.778875            0.000000           0.000000             10,216.000000               40,516.000000
+Initial Random Forest (80 trees) 0.789040 0.059464  1.755146 0.065133   5.966540  0.723749          5.035559         0.154602          10.474655          0.595542            0.927537           0.034574             10,216.000000               40,516.000000
+First-tuned Random Forest        0.795638 0.047521  1.661254 0.071403   5.921533  0.868193          5.141625         0.145998          10.434644          0.433426            0.783300           0.037979             10,216.000000               40,516.000000
+Refined Random Forest            0.799262 0.049895  1.675025 0.069273   5.853564  0.811671          5.091381         0.138515          10.359615          0.487285            0.813224           0.041803             10,216.000000               40,516.000000
+Tuned Extra Trees                0.786681 0.063842  1.707988 0.067969   5.967521  0.594599          5.081204         0.204061          10.905954          0.899963            0.856805           0.027481             10,216.000000               40,516.000000
+
+선택된 모델: Refined Random Forest
+선택 모델 하이퍼파라미터: {'n_estimators': 80, 'min_samples_split': 2, 'min_samples_leaf': 1, 'max_features': 0.7, 'max_depth': 18}
+선택 모델 평균 CV R²: 0.799262
+R² 0.80 이상: 미달성
+
+교차검증 결과는 모델 선택에 사용한 학습용 성능이며, 독립적인 최종 시험 성능이 아닙니다.
+이상치 삭제나 데이터 분할 변경은 하지 않았고 시험용 데이터도 참조하지 않았습니다.
+joblib 모델 저장 및 app.py 제작은 진행하지 않았습니다.
+
+모델 및 탐색 결과 CSV: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\refinement_comparison.csv
+선택 모델 JSON: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\final_price_params.json
+전체 결과 텍스트: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\refinement_result.txt

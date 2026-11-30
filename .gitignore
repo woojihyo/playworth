@@ -1,0 +1,29 @@
+# Python 가상환경
+.venv/
+venv/
+
+# 원본 및 전처리 데이터셋
+dataset/
+
+# Python 자동 생성 파일
+__pycache__/
+*.pyc
+*.pyo
+
+# VS Code 개인 설정
+.vscode/
+
+# 개인정보 및 인증 정보
+.env
+.env.*
+*.pem
+*.key
+
+# 운영체제 자동 생성 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 임시 파일
+*.tmp
+*.log

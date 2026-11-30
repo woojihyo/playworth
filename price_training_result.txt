@@ -1,0 +1,97 @@
+PlayWorth 2024년 가격 정보 기반 2025년 가격 예측 실험
+==============================================================
+
+1. 데이터 결합 및 가격 처리
+2024년 원본 행 수: 83,646
+2025년 원본 행 수: 89,618
+내부 결합된 게임 수: 74,736
+2024년 AppID 자료형: int64 (열 이름을 appid로 변경)
+2025년 appid 자료형: int64
+결합 전 appid 결측 행 제외: 2024년 0개, 2025년 0개
+appid 중복 행: 2024년 0개, 2025년 0개
+결합 방식: appid 기준 일대일 내부 결합(validate='one_to_one')
+
+결합 데이터의 가격 상태:
+  2024년 price: 결측 0, 숫자 변환 실패 0, 음수 0, 0 11,321, 양수 63,415
+  2025년 price: 결측 0, 숫자 변환 실패 0, 음수 0, 0 11,604, 양수 63,132
+2024년 가격이 양수가 아니어서 제외: 11,321개
+2025년 목표 가격 결측/숫자 변환 실패로 제외: 0개
+2025년 목표 가격 음수로 제외: 0개
+학습 후보에 유지한 2025년 목표 가격 0원 게임: 345개
+가격 결측값과 음수값은 서로 구분해 집계했습니다. 2025년 가격 0은 임의로 제거하지 않았습니다.
+두 시점 가격의 정의와 통화가 동일한지는 아직 확인되지 않았습니다.
+
+2. 예측 변수와 전처리
+y: 2025년 3월 price
+X는 2024년 5월의 과거 가격, 출시 후 경과 일수, required_age, dlc_count, achievements, windows, mac, linux, genres, categories, supported_languages 개수, pct_pos_total, num_reviews_total로 구성했습니다.
+appid와 name은 결합·식별 용도로만 사용하고 X에서는 제외했습니다.
+2025년에는 appid와 목표 price만 읽었습니다. discount를 포함한 다른 2025년 변수는 모델 입력에 사용하지 않았습니다.
+출시 후 경과 일수는 2024-05-31을 기준으로 계산했습니다.
+장르·카테고리 리스트는 ast.literal_eval로 파싱했습니다. 파싱 실패는 빈 리스트로 대체하고 Pipeline에서 학습 fold별로 인코딩했습니다.
+리스트 파싱 실패: genres 0, categories 0, supported_languages 0
+출시일 변환 실패/결측: 0개
+리뷰 수는 log1p 변환하고 리뷰 존재 여부 변수를 추가했습니다. 리뷰가 없거나 리뷰 수가 유효하지 않으면 pct_pos_total을 결측으로 두었습니다.
+숫자 결측값은 학습 fold의 중앙값, 이진값 결측은 최빈값으로 대체합니다. 범주 인코딩과 스케일링도 각 학습 fold에서만 fit합니다.
+
+3. 데이터 분할 및 학습용 가격 탐색
+학습용 데이터: 50,732개 (80%)
+최종 시험용 데이터: 12,683개 (20%)
+최종 시험용 데이터는 탐색, 교차검증, 모델 비교에 사용하지 않았습니다.
+학습용 데이터의 과거 가격 통계:
+count   50,732.0000
+mean         8.8524
+std         14.2662
+min          0.4900
+25%          2.9900
+50%          4.9900
+75%          9.9900
+max        999.9800
+학습용 데이터의 2025년 가격 통계:
+count   50,732.0000
+mean         8.5464
+std         13.8546
+min          0.0000
+25%          2.7900
+50%          4.9900
+75%          9.9900
+max        999.9800
+학습용 가격 Pearson 상관계수: 0.824617
+학습용 가격 Spearman 상관계수: 0.888022
+학습용 가격 변화 (분모는 학습용 게임 수):
+  상승: 4,380개 (8.63%)
+  하락: 5,836개 (11.50%)
+  동일: 40,516개 (79.86%)
+  무료로 변경: 267개 (0.53%; 하락 게임에 포함)
+
+4. 모델 비교: 5-fold 교차검증 (학습 데이터만 사용)
+RandomForest는 80개 트리, GradientBoosting은 80개 얕은 트리로 설정해 연산량을 제한했습니다. 모든 모델은 동일한 fold 분할을 사용합니다.
+평가 지표는 2025년 가격 단위의 예측값으로 계산했습니다.
+변경 가격 오차는 해당 검증 fold에서 2024년과 2025년 가격이 다른 게임만 대상으로 합니다.
+
+전체 모델의 5-fold 교차검증 평균과 표준편차:
+                    model  r2_mean  r2_std  mae_mean  mae_std  rmse_mean  rmse_std  changed_validation_games  changed_mae_mean  changed_mae_std  changed_rmse_mean  changed_rmse_std
+     Persistence Baseline   0.5712  0.1826    1.4001   0.0830     8.3085    0.8370                     10216            6.9492           0.3107            18.5082            1.7789
+           DummyRegressor  -0.0003  0.0003    6.4287   0.1864    13.4892    3.5356                     10216            6.8848           0.3433            14.0724            2.1113
+         LinearRegression   0.6340  0.1155    2.2629   0.1743     7.8445    1.0239                     10216            6.2412           0.2298            16.2929            1.6139
+      KNeighborsRegressor   0.6534  0.0379    3.3367   0.0571     7.9497    2.2737                     10216            5.0070           0.2165            11.0918            1.2574
+    DecisionTreeRegressor   0.6546  0.1305    1.9645   0.0830     7.4750    0.7204                     10216            5.3810           0.3057            12.2329            1.9094
+    RandomForestRegressor   0.7890  0.0595    1.7551   0.0651     5.9665    0.7237                     10216            5.0356           0.1546            10.4747            0.5955
+GradientBoostingRegressor   0.7299  0.0640    1.8625   0.0557     6.7935    0.9808                     10216            6.0395           0.2567            13.9685            1.9486
+
+Persistence Baseline 대비 오차 차이 (모델 값 - 과거 가격 기준선 값):
+음수이면 해당 모델의 오차가 과거 가격 기준선보다 작습니다.
+                    model  mae_diff_vs_persistence  rmse_diff_vs_persistence  changed_mae_diff_vs_persistence
+           DummyRegressor                   5.0286                    5.1808                          -0.0644
+         LinearRegression                   0.8629                   -0.4640                          -0.7080
+      KNeighborsRegressor                   1.9367                   -0.3587                          -1.9422
+    DecisionTreeRegressor                   0.5644                   -0.8335                          -1.5682
+    RandomForestRegressor                   0.3551                   -2.3419                          -1.9137
+GradientBoostingRegressor                   0.4624                   -1.5150                          -0.9097
+
+최고 평균 교차검증 R²: RandomForestRegressor (0.7890)
+R² 0.80 달성 여부: 미달성
+R²는 음수도 그대로 기록했으며, 최종 시험용 데이터는 평가하지 않았습니다.
+별도의 하이퍼파라미터 최적화나 최종 모델 학습은 진행하지 않았습니다.
+
+모델 비교 CSV: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\price_model_comparison.csv
+결과 텍스트: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\price_training_result.txt

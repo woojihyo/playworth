@@ -1,0 +1,90 @@
+PlayWorth 2025년 가격 예측 하이퍼파라미터 튜닝 결과
+=================================================================
+
+데이터 및 가격 처리
+2024년 5월 원본 행 수: 83,646
+2025년 3월 원본 행 수: 89,618
+appid 일대일 내부 결합 행 수: 74,736
+2024년 appid 원자료형: int64; 2025년 appid 원자료형: int64
+2024년 appid 결측 행: 0; 2025년 appid 결측 행: 0
+중복 appid 행: 2024년 0; 2025년 0
+2024년 price를 양수로 제한했으며, 2025년 price=0은 목표값으로 유지했습니다.
+결합 데이터 가격 상태 (결측, 비숫자, 음수, 0, 양수 순):
+  2024년: {'missing': 0, 'not_numeric': 0, 'negative': 0, 'zero': 11321, 'positive': 63415}
+  2025년: {'missing': 0, 'not_numeric': 0, 'negative': 0, 'zero': 11604, 'positive': 63132}
+2024년 가격 양수가 아니어서 제외: 11,321
+2025년 목표 가격 결측/비숫자로 제외: 0
+2025년 목표 가격 음수로 제외: 0
+학습 후보에 보존한 2025년 가격 0 게임: 345
+두 시점 가격의 정의와 통화가 동일한지는 아직 확인되지 않았습니다.
+
+입력 변수 및 전처리
+목표값: 2025년 3월 price (원본 가격 단위)
+입력값은 2024년 5월 정보만 사용합니다. appid와 name은 식별용입니다.
+2025년에는 appid와 목표 price만 읽었으며 discount 등 다른 미래 변수는 제외했습니다.
+출시일은 2024-05-31 기준 경과 일수로 바꿨습니다.
+genres/categories는 ast.literal_eval로 파싱해 fold별 다중 레이블 인코딩을 적용했습니다.
+리스트 파싱 실패: genres 0, categories 0, supported_languages 0
+supported_languages는 개수로 변환했습니다.
+출시일 변환 실패/결측: 0
+리뷰 수는 log1p 변환했습니다. 리뷰 수가 결측 또는 0 이하인 경우 pct_pos_total을 결측으로 두었습니다.
+결측값 대체, 범주 인코딩, 숫자 스케일링은 Pipeline 안에서 각 학습 fold에만 fit했습니다.
+
+분할 및 탐색 설정
+학습용 행 수: 50,732 (80%)
+최종 시험용 행 수: 12,683 (20%)
+최종 시험용 데이터는 튜닝, 모델 비교, 평가에 사용하지 않았습니다.
+RandomizedSearchCV: n_iter=12, random_state=42, scoring='r2', 5-fold
+연산량·메모리 설정: RandomizedSearchCV n_jobs=1 및 pre_dispatch=1, RandomForest 내부 n_jobs=-1로 병렬 처리를 한 단계에서만 사용했습니다.
+랜덤 포레스트 파라미터 후보:
+  n_estimators: [80, 150, 250]
+  max_depth: [None, 15, 25, 40]
+  min_samples_split: [2, 5, 10]
+  min_samples_leaf: [1, 2, 4]
+  max_features: [1.0, 0.7, 'sqrt']
+
+RandomizedSearchCV의 후보별 5-fold R² (평균 및 표본 표준편차):
+ candidate_id  is_best  n_estimators  min_samples_split  min_samples_leaf max_features  max_depth  r2_mean  r2_std
+            2     True            80                  2                 1       0.7000    15.0000   0.7956  0.0475
+           12    False           250                  2                 1       1.0000    25.0000   0.7924  0.0583
+            8    False           150                 10                 1       0.7000    25.0000   0.7874  0.0500
+            4    False            80                  2                 2       1.0000        NaN   0.7188  0.0801
+           11    False           250                 10                 2       1.0000    25.0000   0.7077  0.0786
+            7    False            80                  5                 1         sqrt    25.0000   0.6862  0.0411
+            3    False           250                  2                 1         sqrt    15.0000   0.6521  0.0419
+            6    False            80                  2                 4       0.7000    15.0000   0.6496  0.0722
+            1    False            80                 10                 4       0.7000    15.0000   0.6485  0.0706
+            9    False           250                  5                 4       1.0000    40.0000   0.6214  0.0951
+            5    False            80                  2                 4       1.0000    25.0000   0.6179  0.0846
+           10    False            80                  2                 2         sqrt    15.0000   0.5931  0.0808
+
+최적 후보 ID: 2
+최적 하이퍼파라미터: {'n_estimators': 80, 'min_samples_split': 2, 'min_samples_leaf': 1, 'max_features': 0.7, 'max_depth': 15}
+탐색 선택 R² 평균: 0.7956
+동일 fold 재평가 R² 평균: 0.7956
+
+기준 모델 및 추가 모델의 동일 fold 재평가 결과:
+                                  r2_mean  r2_std  mae_mean  mae_std  rmse_mean  rmse_std  changed_mae_mean  changed_mae_std  changed_rmse_mean  changed_rmse_std  changed_validation_games
+Persistence Baseline               0.5712  0.1826    1.4001   0.0830     8.3085    0.8370            6.9492           0.3107            18.5082            1.7789               10,216.0000
+RandomForest baseline (80 trees)   0.7890  0.0595    1.7551   0.0651     5.9665    0.7237            5.0356           0.1546            10.4747            0.5955               10,216.0000
+RandomForest tuned                 0.7956  0.0475    1.6613   0.0714     5.9215    0.8682            5.1416           0.1460            10.4346            0.4334               10,216.0000
+HistGradientBoostingRegressor      0.6177  0.0820    1.9458   0.0797     8.4714    3.1120            5.6633           0.2108            12.2576            1.3005               10,216.0000
+
+기존 train_price.py 기록 RandomForest R²: 0.7890
+동일 전처리 재평가 RandomForest R²: 0.7890
+튜닝 RandomForest R²: 0.7956
+튜닝 전 대비 R² 차이: +0.0066
+과거 가격 Persistence Baseline R²: 0.5712
+가격이 변경된 게임의 MAE (fold 평균):
+  Persistence Baseline: 6.9492
+  기존 RandomForest: 5.0356
+  튜닝 RandomForest: 5.1416
+  HistGradientBoosting: 5.6633
+R² 0.80 달성 여부 (최고 비교 모델 RandomForest tuned 0.7956): 미달성
+
+R², MAE, RMSE는 모두 원본 가격 단위 예측값으로 계산했습니다. R²는 음수도 그대로 보존했습니다.
+최종 시험용 데이터 평가, 모델(joblib) 저장, app.py 제작은 진행하지 않았습니다.
+
+전체 비교표: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\tuning_comparison.csv
+최적 파라미터 JSON: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\best_price_params.json
+전체 결과 텍스트: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\tuning_result.txt

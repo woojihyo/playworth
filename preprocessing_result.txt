@@ -1,0 +1,95 @@
+PlayWorth 데이터 전처리 및 점검 결과
+=============================================
+불러온 데이터 크기: 89,618행, 47열
+
+1. appid 중복 확인
+중복된 appid 종류 수: 0
+중복 appid로 인해 추가로 중복된 행 수: 0
+중복 데이터는 확인만 했으며 삭제하지 않았습니다.
+
+2. 플레이타임 기준 필터링
+제외한 게임 수 (플레이타임 0 이하 또는 결측): 81,608
+남은 게임 수: 8,010
+
+3. 가격 기준 필터링
+제외한 게임 수 (가격 0 이하 또는 결측): 1,040
+남은 게임 수: 6,970
+
+4. 플레이타임 시간 단위 열 생성
+단위 가정: average_playtime_forever 값은 분 단위이며, 60으로 나누어 playtime_hours 열을 만들었습니다.
+원본 average_playtime_forever 열은 유지했습니다.
+
+5. 플레이타임 기초 통계량 (시간)
+평균: 22.4802
+중앙값: 3.9167
+최솟값: 0.0167
+최댓값: 24,383.2833
+분위수:
+  1%: 0.0167
+  25%: 1.4000
+  75%: 8.9792
+  90%: 23.8183
+  95%: 41.4758
+  99%: 174.3662
+  99.9%: 1,347.5905
+
+6. 플레이타임이 가장 긴 게임 10개
+                       name   appid  price  playtime_hours
+   LoveKami -Healing Harem-  938270   4.54    24383.283333
+            Hatsune Miku VR  707300  24.99    16530.616667
+A Sky Full of Stars 仰望夜空的星辰  745960   4.49    12132.350000
+           Darkness Assault  332790   0.99     8890.700000
+ LoveKami -Useless Goddess-  626510   2.59     6079.533333
+             NEKOPARA Extra  899970   1.99     2444.483333
+             Yokai's Secret 1146630   1.99     1376.466667
+            NEKOPARA Vol. 4 1406990   4.99     1346.666667
+      If My Heart Had Wings  326480   2.99     1324.016667
+                  XSOverlay 1173510   9.99     1004.800000
+
+7. 주요 열의 실제 자료형과 대표값
+
+genres (pandas 자료형: str)
+  1. "['Action']"
+  2. "['Action', 'Adventure', 'Indie', 'Massively Multiplayer', 'RPG']"
+  3. "['Casual', 'Indie', 'Simulation']"
+  4. "['RPG']"
+  5. "['Action', 'RPG']"
+
+categories (pandas 자료형: str)
+  1. "['Single-player', 'Multi-player', 'PvP', 'Online PvP', 'Co-op', 'Online Co-op', 'Full controller support', 'Steam Trading Cards', 'In-App Purchases', 'Remote Play on Phone', 'Remote Play on Tablet']"
+  2. "['Multi-player', 'MMO', 'PvP', 'Online PvP', 'Co-op', 'Online Co-op', 'Cross-Platform Multiplayer', 'Steam Achievements', 'Steam Trading Cards', 'Steam Workshop', 'In-App Purchases', 'Valve Anti-Cheat enabled', 'Stats', 'Remote Play on Tablet']"
+  3. "['Single-player', 'Multi-player', 'PvP', 'Online PvP', 'LAN PvP', 'Co-op', 'Online Co-op', 'LAN Co-op', 'Cross-Platform Multiplayer', 'Steam Achievements', 'Steam Trading Cards', 'Captions available', 'Steam Workshop', 'Steam Cloud', 'Valve Anti-Cheat enabled', 'Includes level editor', 'Includes Source SDK', 'Remote Play on Tablet', 'Family Sharing']"
+  4. "['Single-player', 'Steam Achievements', 'Steam Trading Cards', 'Steam Workshop', 'Partial Controller Support', 'Steam Cloud', 'Remote Play on Tablet', 'Remote Play on TV', 'Family Sharing']"
+  5. "['Single-player', 'Multi-player', 'PvP', 'Online PvP', 'Co-op', 'Online Co-op', 'Steam Achievements', 'Full controller support', 'Steam Trading Cards', 'Steam Cloud', 'Family Sharing']"
+
+tags (pandas 자료형: str)
+  1. "{'FPS': 9831, 'PvP': 9162, 'e-sports': 9072, 'Multiplayer': 9063, 'Tactical': 9056, 'Shooter': 9053, 'Competitive': 8973, 'Online Co-Op': 8944, 'Action': 8928, 'Hero Shooter': 8887, 'Team-Based': 5637, 'Military': 4966, 'Strategy': 4921, 'First-Person': 4902, 'Co-op': 4874, 'War': 4867, 'Realistic': 4864, 'Destruction': 4857, 'Difficult': 2103, '3D': 1892}"
+  2. "{'Survival': 18592, 'Crafting': 11822, 'Multiplayer': 11755, 'Open World': 11220, 'Open World Survival Craft': 8769, 'Building': 8354, 'PvP': 7651, 'Sandbox': 7238, 'Adventure': 5868, 'First-Person': 5355, 'Action': 4907, 'Nudity': 4793, 'FPS': 4749, 'Shooter': 3890, 'Co-op': 3826, 'Online Co-Op': 3770, 'Indie': 3099, 'Post-apocalyptic': 2979, 'Early Access': 2915, 'Simulation': 2600}"
+  3. "{'Sandbox': 18706, 'Moddable': 14479, 'Multiplayer': 14453, 'Physics': 14417, 'Building': 14389, 'Casual': 13162, 'Funny': 12972, 'First-Person': 12898, 'Singleplayer': 12870, 'FPS': 12834, 'Simulation': 12823, 'Online Co-Op': 12812, 'Comedy': 12809, 'Shooter': 12809, 'Co-op': 12809, 'Action': 12798, 'Indie': 12732, 'PvP': 8990, 'Realistic': 8982, 'Exploration': 8954}"
+  4. "{'Open World': 12704, 'RPG': 10744, 'Story Rich': 9941, 'Atmospheric': 6852, 'Mature': 6780, 'Fantasy': 6537, 'Adventure': 6423, 'Singleplayer': 6228, 'Nudity': 6046, 'Choices Matter': 5754, 'Great Soundtrack': 4711, 'Third Person': 4677, 'Medieval': 4545, 'Action': 4392, 'Multiple Endings': 3940, 'Action RPG': 3884, 'Dark Fantasy': 3699, 'Magic': 3693, 'Dark': 2205, 'Sandbox': 1326}"
+  5. "{'Souls-like': 6823, 'Open World': 4941, 'Dark Fantasy': 4868, 'RPG': 4617, 'Difficult': 4500, 'Action RPG': 3521, 'Third Person': 3355, 'Multiplayer': 3322, 'Fantasy': 3175, 'Singleplayer': 3066, 'Online Co-Op': 2969, 'Action': 2791, 'Co-op': 2403, 'Atmospheric': 2352, 'PvP': 2332, 'Great Soundtrack': 2309, 'Violent': 2245, '3D': 2035, 'Character Customization': 1298, 'Family Friendly': 1293}"
+
+supported_languages (pandas 자료형: str)
+  1. "['English', 'French', 'Italian', 'German', 'Spanish - Spain', 'Czech', 'Dutch', 'Japanese', 'Korean', 'Polish', 'Portuguese - Brazil', 'Russian', 'Traditional Chinese', 'Simplified Chinese', 'Turkish', 'Thai']"
+  2. "['English', 'French', 'Italian', 'German', 'Spanish - Spain', 'Japanese', 'Korean', 'Russian', 'Simplified Chinese', 'Ukrainian', 'Polish', 'Portuguese - Portugal', 'Turkish', 'Arabic', 'Czech', 'Danish', 'Dutch', 'Finnish', 'Greek', 'Norwegian', 'Portuguese - Brazil', 'Spanish - Latin America', 'Swedish', 'Traditional Chinese', 'Vietnamese']"
+  3. "['English', 'French', 'Italian', 'German', 'Spanish - Spain', 'Bulgarian', 'Czech', 'Danish', 'Dutch', 'Finnish', 'Greek', 'Hungarian', 'Japanese', 'Korean', 'Norwegian', 'Polish', 'Portuguese - Portugal', 'Portuguese - Brazil', 'Russian', 'Simplified Chinese', 'Swedish', 'Thai', 'Traditional Chinese', 'Turkish', 'Ukrainian']"
+  4. "['English', 'French', 'Italian', 'German', 'Spanish - Spain', 'Arabic', 'Czech', 'Hungarian', 'Japanese', 'Korean', 'Polish', 'Portuguese - Brazil', 'Russian', 'Traditional Chinese', 'Turkish', 'Simplified Chinese', 'Spanish - Latin America']"
+  5. "['English', 'French', 'Italian', 'German', 'Spanish - Spain', 'Japanese', 'Korean', 'Polish', 'Portuguese - Brazil', 'Russian', 'Simplified Chinese', 'Spanish - Latin America', 'Thai', 'Traditional Chinese', 'Arabic']"
+
+release_date (pandas 자료형: str)
+  1. '2015-12-01'
+  2. '2018-02-08'
+  3. '2006-11-29'
+  4. '2015-05-18'
+  5. '2022-02-24'
+참고: 대괄호나 중괄호로 보이는 내용도 원본에서 읽은 문자열이며, Python 리스트나 딕셔너리로 변환하지 않았습니다.
+
+8. 주요 점수·리뷰 열의 결측값 및 0 이하 값
+아래 개수는 두 필터를 적용한 데이터 기준입니다.
+metacritic_score: 결측값 0개, 0 또는 음수 5,413개
+pct_pos_total: 결측값 0개, 0 또는 음수 184개
+num_reviews_total: 결측값 0개, 0 또는 음수 184개
+
+9. 저장 파일
+필터링된 데이터: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\dataset\filtered_games.csv
+필터링된 행 수: 6,970

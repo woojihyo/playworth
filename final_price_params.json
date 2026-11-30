@@ -1,0 +1,37 @@
+{
+  "selected_algorithm": "Refined Random Forest",
+  "best_hyperparameters": {
+    "n_estimators": 80,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1,
+    "max_features": 0.7,
+    "max_depth": 18
+  },
+  "cross_validation_performance": {
+    "r2_mean": 0.7992620652261755,
+    "r2_std": 0.0498951865620528,
+    "mae_mean": 1.6750247209662645,
+    "mae_std": 0.06927266633928489,
+    "rmse_mean": 5.853563932411522,
+    "rmse_std": 0.8116713649780922,
+    "changed_mae_mean": 5.091380812673217,
+    "changed_mae_std": 0.13851471779637414,
+    "changed_rmse_mean": 10.359615402617507,
+    "changed_rmse_std": 0.4872848243095557,
+    "unchanged_mae_mean": 0.8132242810895585,
+    "unchanged_mae_std": 0.04180344618685907,
+    "changed_validation_games": 10216,
+    "unchanged_validation_games": 40516
+  },
+  "selection_metric": "highest_mean_5_fold_cross_validation_r2",
+  "data_split": {
+    "train_size": 0.8,
+    "test_size": 0.2,
+    "random_state": 42,
+    "train_rows": 50732,
+    "test_rows": 12683,
+    "cv": "KFold(n_splits=5, shuffle=True, random_state=42)"
+  },
+  "test_set_evaluated": false,
+  "test_set_used_for_model_selection": false
+}

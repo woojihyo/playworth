@@ -1,0 +1,338 @@
+PlayWorth 2024년 5월·2025년 3월 데이터 비교 결과
+==========================================================
+
+1. 데이터 크기
+2024년 5월: 83,646행, 46열
+2025년 3월: 89,618행, 47열
+
+2. 전체 열 이름과 공통·서로 다른 열
+2024년 5월 열 (46개): AppID, name, release_date, required_age, price, dlc_count, detailed_description, about_the_game, short_description, reviews, header_image, website, support_url, support_email, windows, mac, linux, metacritic_score, metacritic_url, achievements, recommendations, notes, supported_languages, full_audio_languages, packages, developers, publishers, categories, genres, screenshots, movies, user_score, score_rank, positive, negative, estimated_owners, average_playtime_forever, average_playtime_2weeks, median_playtime_forever, median_playtime_2weeks, peak_ccu, tags, pct_pos_total, num_reviews_total, pct_pos_recent, num_reviews_recent
+2025년 3월 열 (47개): appid, name, release_date, required_age, price, dlc_count, detailed_description, about_the_game, short_description, reviews, header_image, website, support_url, support_email, windows, mac, linux, metacritic_score, metacritic_url, achievements, recommendations, notes, supported_languages, full_audio_languages, packages, developers, publishers, categories, genres, screenshots, movies, user_score, score_rank, positive, negative, estimated_owners, average_playtime_forever, average_playtime_2weeks, median_playtime_forever, median_playtime_2weeks, discount, peak_ccu, tags, pct_pos_total, num_reviews_total, pct_pos_recent, num_reviews_recent
+이름이 정확히 같은 공통 열 (45개): about_the_game, achievements, average_playtime_2weeks, average_playtime_forever, categories, detailed_description, developers, dlc_count, estimated_owners, full_audio_languages, genres, header_image, linux, mac, median_playtime_2weeks, median_playtime_forever, metacritic_score, metacritic_url, movies, name, negative, notes, num_reviews_recent, num_reviews_total, packages, pct_pos_recent, pct_pos_total, peak_ccu, positive, price, publishers, recommendations, release_date, required_age, reviews, score_rank, screenshots, short_description, support_email, support_url, supported_languages, tags, user_score, website, windows
+2024년 5월에만 있는 열: AppID
+2025년 3월에만 있는 열: appid, discount
+참고: 식별자 열 이름은 'AppID'과 'appid'로 다르지만, 대소문자를 무시해 appid로 대응했습니다.
+
+3. appid 자료형·결측값·중복 여부
+2024년 5월 (AppID): 자료형 int64, 결측 0개, 중복 appid 종류 0개, 중복 행 0개
+2025년 3월 (appid): 자료형 int64, 결측 0개, 중복 appid 종류 0개, 중복 행 0개
+중복 appid는 임의로 제거하지 않았습니다.
+
+4. 두 데이터셋에 공통으로 존재하는 게임 수
+공통 appid 수 (고유 appid 기준): 74,736
+
+5. 양쪽 average_playtime_forever 열 및 공통 게임 플레이타임
+2024년 5월 열 이름: average_playtime_forever
+2025년 3월 열 이름: average_playtime_forever
+두 시점 플레이타임이 모두 0보다 큰 공통 게임: 4,070개
+
+6. 양쪽 가격이 모두 0보다 큰 조건을 추가한 결과
+양쪽 플레이타임과 양쪽 가격이 모두 0보다 큰 공통 게임: 3,458개
+
+7. 조건 충족 게임의 플레이타임 기초 통계량
+단위는 CSV의 원본 값이며, 두 파일에서 동일한 단위인지는 확인되지 않았습니다.
+         2024년 5월       2025년 3월
+count  3,458.0000     3,458.0000
+mean     761.0992     1,827.6327
+std    3,163.0067    33,155.8508
+min        1.0000         1.0000
+25%      146.0000       126.0000
+50%      260.0000       265.0000
+75%      534.0000       595.7500
+max   95,816.0000 1,462,997.0000
+
+8. 두 시점 플레이타임 상관계수
+원본 값 - Pearson: 0.024877
+원본 값 - Spearman: 0.554711
+log1p 값 - Pearson: 0.538300
+log1p 값 - Spearman: 0.554711
+
+9. 플레이타임 변화량 (2025년 3월 - 2024년 5월, CSV 원본 단위)
+평균: 1,066.5335
+중앙값: -5.0000
+최솟값: -89,066.0000
+최댓값: 1,462,941.0000
+분위수:
+  1%: -4,155.5400
+  25%: -134.0000
+  50%: -5.0000
+  75%: 141.0000
+  90%: 611.6000
+  95%: 1,119.3500
+  99%: 7,107.3500
+  99.9%: 233,500.6530
+
+10. 플레이타임 변화 방향별 게임 수와 비율
+감소: 1,776개 (51.36%)
+증가: 1,659개 (47.98%)
+동일: 23개 (0.67%)
+비율 분모: 조건 충족 게임 3,458개
+
+11. 두 시점 플레이타임 차이가 가장 큰 게임 10개 (절댓값 기준, CSV 원본 단위)
+                              name_may2024   appid  playtime_may2024  playtime_march2025  change  absolute_change
+                  LoveKami -Healing Harem-  938270                56             1462997 1462941          1462941
+                           Hatsune Miku VR  707300                 2              991837  991835           991835
+               A Sky Full of Stars 仰望夜空的星辰  745960               272              727941  727669           727669
+                LoveKami -Useless Goddess-  626510              1131              364772  363641           363641
+                    Supreme Ruler Ultimate  314980             90780                1714  -89066            89066
+                     If My Heart Had Wings  326480               571               79441   78870            78870
+                                  VBridger 1898830             95816               35845  -59971            59971
+                 The Elder Scrolls® Online  306130             55896                7401  -48495            48495
+                        Hiveswap Friendsim  833040               345               43602   43257            43257
+Action! - Gameplay Recording and Streaming  228180             52908               13452  -39456            39456
+
+12. 공통 입력 변수의 자료형과 대표값 (시점별 최대 5개)
+
+achievements
+  2024년 5월 자료형: int64
+    1. 1
+    2. 37
+    3. 0
+    4. 77
+    5. 520
+  2025년 3월 자료형: int64
+    1. 1
+    2. 37
+    3. 0
+    4. 77
+    5. 520
+
+categories
+  2024년 5월 자료형: str
+    1. "['Multi-player', 'Cross-Platform Multiplayer', 'Steam Trading Cards', 'Steam Workshop', 'In-App Purchases', 'Valve Anti-Cheat enabled', 'Stats', 'Remote Play on Phone', 'Remote Play on Tablet', 'Remote Play on TV']"
+    2. "['Multi-player', 'PvP', 'Online PvP', 'Stats', 'Remote Play on Phone', 'Remote Play on Tablet']"
+    3. "['Multi-player', 'Co-op', 'Steam Trading Cards', 'Steam Workshop', 'SteamVR Collectibles', 'In-App Purchases', 'Valve Anti-Cheat enabled']"
+    4. "['Single-player', 'Multi-player', 'PvP', 'Online PvP', 'Co-op', 'Online Co-op', 'Steam Achievements', 'Full controller support', 'Remote Play on Phone', 'Remote Play on Tablet', 'Remote Play on TV']"
+    5. "['Single-player', 'Multi-player', 'PvP', 'Online PvP', 'Co-op', 'Online Co-op', 'Full controller support', 'Steam Trading Cards', 'In-App Purchases', 'Remote Play on Phone', 'Remote Play on Tablet']"
+  2025년 3월 자료형: str
+    1. "['Multi-player', 'Cross-Platform Multiplayer', 'Steam Trading Cards', 'Steam Workshop', 'In-App Purchases', 'Valve Anti-Cheat enabled', 'Stats', 'Remote Play on Phone', 'Remote Play on Tablet', 'Remote Play on TV', 'Steam Timeline']"
+    2. "['Multi-player', 'PvP', 'Online PvP', 'Stats', 'Remote Play on Phone', 'Remote Play on Tablet']"
+    3. "['Multi-player', 'Co-op', 'Steam Trading Cards', 'Steam Workshop', 'SteamVR Collectibles', 'In-App Purchases', 'Valve Anti-Cheat enabled', 'Steam Timeline']"
+    4. "['Single-player', 'Multi-player', 'PvP', 'Online PvP', 'Co-op', 'Online Co-op', 'Steam Achievements', 'Full controller support', 'Remote Play on Phone', 'Remote Play on Tablet', 'Remote Play on TV']"
+    5. "['Single-player', 'Multi-player', 'PvP', 'Online PvP', 'Co-op', 'Online Co-op', 'Full controller support', 'Steam Trading Cards', 'In-App Purchases', 'Remote Play on Phone', 'Remote Play on Tablet']"
+
+dlc_count
+  2024년 5월 자료형: int64
+    1. 1
+    2. 0
+    3. 2
+    4. 9
+    5. 4
+  2025년 3월 자료형: int64
+    1. 1
+    2. 0
+    3. 2
+    4. 9
+    5. 4
+
+genres
+  2024년 5월 자료형: str
+    1. "['Action', 'Free to Play']"
+    2. "['Action', 'Adventure', 'Massively Multiplayer', 'Free to Play']"
+    3. "['Action', 'Strategy', 'Free to Play']"
+    4. "['Action', 'Adventure']"
+    5. "['Action']"
+  2025년 3월 자료형: str
+    1. "['Action', 'Free To Play']"
+    2. "['Action', 'Adventure', 'Massively Multiplayer', 'Free To Play']"
+    3. "['Action', 'Strategy', 'Free To Play']"
+    4. "['Action', 'Adventure']"
+    5. "['Action']"
+
+linux
+  2024년 5월 자료형: bool
+    1. True
+    2. False
+  2025년 3월 자료형: bool
+    1. True
+    2. False
+
+mac
+  2024년 5월 자료형: bool
+    1. False
+    2. True
+  2025년 3월 자료형: bool
+    1. False
+    2. True
+
+metacritic_score
+  2024년 5월 자료형: int64
+    1. 0
+    2. 90
+    3. 96
+    4. 92
+    5. 83
+  2025년 3월 자료형: int64
+    1. 0
+    2. 90
+    3. 96
+    4. 92
+    5. 83
+
+negative
+  2024년 5월 자료형: int64
+    1. 1029779
+    2. 981860
+    3. 406030
+    4. 236827
+    5. 190046
+  2025년 3월 자료형: int64
+    1. 1135108
+    2. 1024436
+    3. 451338
+    4. 250012
+    5. 218446
+
+num_reviews_recent
+  2024년 5월 자료형: int64
+    1. 56072
+    2. 19517
+    3. 23832
+    4. 16181
+    5. 10566
+  2025년 3월 자료형: int64
+    1. 96473
+    2. 16720
+    3. 29366
+    4. 17517
+    5. 12608
+
+num_reviews_total
+  2024년 5월 자료형: int64
+    1. 8071426
+    2. 2365012
+    3. 2247365
+    4. 1643791
+    5. 1091695
+  2025년 3월 자료형: int64
+    1. 8632939
+    2. 2513842
+    3. 2452595
+    4. 1803832
+    5. 1168020
+
+positive
+  2024년 5월 자료형: int64
+    1. 7024836
+    2. 1379580
+    3. 1832477
+    4. 1557234
+    5. 1094330
+  2025년 3월 자료형: int64
+    1. 7480813
+    2. 1487960
+    3. 1998462
+    4. 1719950
+    5. 1152763
+
+price
+  2024년 5월 자료형: float64
+    1. 0.0
+    2. 19.99
+    3. 9.99
+    4. 39.99
+    5. 29.99
+  2025년 3월 자료형: float64
+    1. 0.0
+    2. 3.99
+    3. 9.99
+    4. 39.99
+    5. 5.99
+
+recommendations
+  2024년 5월 자료형: int64
+    1. 4111974
+    2. 1701431
+    3. 14329
+    4. 1641404
+    5. 1088708
+  2025년 3월 자료형: int64
+    1. 4401572
+    2. 1732007
+    3. 14337
+    4. 1803063
+    5. 1165929
+
+release_date
+  2024년 5월 자료형: str
+    1. '2012-08-21'
+    2. '2017-12-21'
+    3. '2013-07-09'
+    4. '2015-04-13'
+    5. '2015-12-01'
+  2025년 3월 자료형: str
+    1. '2012-08-21'
+    2. '2017-12-21'
+    3. '2013-07-09'
+    4. '2015-04-13'
+    5. '2015-12-01'
+
+required_age
+  2024년 5월 자료형: int64
+    1. 0
+    2. 17
+    3. 16
+    4. 18
+    5. 12
+  2025년 3월 자료형: int64
+    1. 0
+    2. 17
+    3. 13
+    4. 16
+    5. 18
+
+supported_languages
+  2024년 5월 자료형: str
+    1. "['Czech', 'Danish', 'Dutch', 'English', 'Finnish', 'French', 'German', 'Hungarian', 'Italian', 'Japanese', 'Korean', 'Norwegian', 'Polish', 'Portuguese - Portugal', 'Portuguese - Brazil', 'Romanian', 'Russian', 'Simplified Chinese', 'Spanish - Spain', 'Swedish', 'Thai', 'Traditional Chinese', 'Turkish', 'Bulgarian', 'Ukrainian', 'Greek', 'Spanish - Latin America', 'Vietnamese']"
+    2. "['English', 'Korean', 'Simplified Chinese', 'French', 'German', 'Spanish - Spain', 'Arabic', 'Japanese', 'Polish', 'Portuguese - Portugal', 'Russian', 'Turkish', 'Thai', 'Italian', 'Portuguese - Brazil', 'Traditional Chinese', 'Ukrainian']"
+    3. "['Bulgarian', 'Czech', 'Danish', 'Dutch', 'English', 'Finnish', 'French', 'German', 'Greek', 'Hungarian', 'Italian', 'Japanese', 'Korean', 'Norwegian', 'Polish', 'Portuguese - Portugal', 'Portuguese - Brazil', 'Romanian', 'Russian', 'Simplified Chinese', 'Spanish - Spain', 'Swedish', 'Thai', 'Traditional Chinese', 'Turkish', 'Ukrainian', 'Spanish - Latin America', 'Vietnamese']"
+    4. "['English', 'French', 'Italian', 'German', 'Spanish - Spain', 'Korean', 'Polish', 'Portuguese - Brazil', 'Russian', 'Traditional Chinese', 'Japanese', 'Simplified Chinese', 'Spanish - Latin America']"
+    5. "['English', 'French', 'Italian', 'German', 'Spanish - Spain', 'Czech', 'Dutch', 'Japanese', 'Korean', 'Polish', 'Portuguese - Brazil', 'Russian', 'Traditional Chinese', 'Simplified Chinese', 'Turkish', 'Thai']"
+  2025년 3월 자료형: str
+    1. "['Czech', 'Danish', 'Dutch', 'English', 'Finnish', 'French', 'German', 'Hungarian', 'Italian', 'Japanese', 'Korean', 'Norwegian', 'Polish', 'Portuguese - Portugal', 'Portuguese - Brazil', 'Romanian', 'Russian', 'Simplified Chinese', 'Spanish - Spain', 'Swedish', 'Thai', 'Traditional Chinese', 'Turkish', 'Bulgarian', 'Ukrainian', 'Greek', 'Spanish - Latin America', 'Vietnamese', 'Indonesian']"
+    2. "['English', 'Korean', 'Simplified Chinese', 'French', 'German', 'Spanish - Spain', 'Arabic', 'Japanese', 'Polish', 'Portuguese - Portugal', 'Russian', 'Turkish', 'Thai', 'Italian', 'Portuguese - Brazil', 'Traditional Chinese', 'Ukrainian']"
+    3. "['Bulgarian', 'Czech', 'Danish', 'Dutch', 'English', 'Finnish', 'French', 'German', 'Greek', 'Hungarian', 'Italian', 'Japanese', 'Korean', 'Norwegian', 'Polish', 'Portuguese - Portugal', 'Portuguese - Brazil', 'Romanian', 'Russian', 'Simplified Chinese', 'Spanish - Spain', 'Swedish', 'Thai', 'Traditional Chinese', 'Turkish', 'Ukrainian', 'Spanish - Latin America', 'Vietnamese']"
+    4. "['English', 'French', 'Italian', 'German', 'Spanish - Spain', 'Korean', 'Polish', 'Portuguese - Brazil', 'Russian', 'Traditional Chinese', 'Japanese', 'Simplified Chinese', 'Spanish - Latin America']"
+    5. "['English', 'French', 'Italian', 'German', 'Spanish - Spain', 'Czech', 'Dutch', 'Japanese', 'Korean', 'Polish', 'Portuguese - Brazil', 'Russian', 'Traditional Chinese', 'Simplified Chinese', 'Turkish', 'Thai']"
+
+tags
+  2024년 5월 자료형: str
+    1. "{'FPS': 90076, 'Shooter': 64786, 'Multiplayer': 61798, 'Competitive': 52887, 'Action': 47165, 'Team-Based': 46061, 'e-sports': 43144, 'Tactical': 41033, 'First-Person': 39082, 'PvP': 34156, 'Online Co-Op': 33708, 'Co-op': 30037, 'Strategy': 29902, 'Military': 28512, 'War': 27826, 'Difficult': 25814, 'Trading': 25487, 'Realistic': 25261, 'Fast-Paced': 25188, 'Moddable': 6453}"
+    2. "{'Survival': 14611, 'Shooter': 12477, 'Battle Royale': 10683, 'Multiplayer': 10648, 'FPS': 8242, 'PvP': 7598, 'Third-Person Shooter': 7202, 'Action': 5921, 'Online Co-Op': 5261, 'Tactical': 4969, 'Co-op': 4240, 'First-Person': 4000, 'Strategy': 3046, 'Early Access': 2799, 'Competitive': 2351, 'Third Person': 2302, 'Team-Based': 2016, 'Difficult': 1691, 'Simulation': 1338, 'Stealth': 1251}"
+    3. "{'Free to Play': 59559, 'MOBA': 19966, 'Multiplayer': 15153, 'Strategy': 14096, 'e-sports': 11631, 'Team-Based': 10822, 'Competitive': 8166, 'Action': 7839, 'Online Co-Op': 7362, 'PvP': 5940, 'Difficult': 5227, 'Co-op': 4228, 'RTS': 4038, 'RPG': 3717, 'Tower Defense': 3710, 'Fantasy': 3687, 'Character Customization': 2869, 'Replay Value': 2712, 'Action RPG': 2411, 'Simulation': 1938}"
+    4. "{'Open World': 31998, 'Action': 23177, 'Multiplayer': 21328, 'Crime': 19059, 'Automobile Sim': 18579, 'Third Person': 18412, 'First-Person': 18054, 'Mature': 14752, 'Shooter': 14673, 'Adventure': 13427, 'Singleplayer': 12253, 'Third-Person Shooter': 11801, 'Racing': 11400, 'Co-op': 10077, 'Sandbox': 9843, 'Atmospheric': 9813, 'Funny': 9234, 'Great Soundtrack': 8593, 'Comedy': 8455, 'Moddable': 6794}"
+    5. "{'FPS': 9689, 'PvP': 9073, 'e-sports': 9026, 'Multiplayer': 8948, 'Tactical': 8948, 'Shooter': 8944, 'Competitive': 8901, 'Online Co-Op': 8889, 'Action': 8875, 'Hero Shooter': 8836, 'Team-Based': 5575, 'Military': 4917, 'Strategy': 4859, 'First-Person': 4841, 'War': 4838, 'Realistic': 4830, 'Co-op': 4823, 'Destruction': 4820, 'Difficult': 2064, '3D': 1862}"
+  2025년 3월 자료형: str
+    1. "{'FPS': 90857, 'Shooter': 65397, 'Multiplayer': 62332, 'Competitive': 53359, 'Action': 47512, 'Team-Based': 46430, 'e-sports': 43533, 'Tactical': 41354, 'First-Person': 39414, 'PvP': 34470, 'Online Co-Op': 33966, 'Co-op': 30263, 'Strategy': 30111, 'Military': 28699, 'War': 28006, 'Difficult': 25966, 'Trading': 25717, 'Realistic': 25430, 'Fast-Paced': 25318, 'Moddable': 6603}"
+    2. "{'Survival': 14838, 'Shooter': 12727, 'Battle Royale': 10877, 'Multiplayer': 10837, 'FPS': 8428, 'PvP': 7703, 'Third-Person Shooter': 7322, 'Action': 6013, 'Online Co-Op': 5368, 'Tactical': 5058, 'Co-op': 4336, 'First-Person': 4090, 'Strategy': 3121, 'Early Access': 2829, 'Competitive': 2437, 'Third Person': 2369, 'Team-Based': 2090, 'Difficult': 1750, 'Simulation': 1390, 'Stealth': 1297}"
+    3. "{'Free to Play': 59933, 'MOBA': 20158, 'Multiplayer': 15359, 'Strategy': 14252, 'e-sports': 11780, 'Team-Based': 10962, 'Competitive': 8286, 'Action': 7920, 'Online Co-Op': 7464, 'PvP': 6046, 'Difficult': 5349, 'Co-op': 4316, 'RTS': 4110, 'RPG': 3792, 'Tower Defense': 3774, 'Fantasy': 3749, 'Character Customization': 2930, 'Replay Value': 2755, 'Action RPG': 2460, 'Simulation': 1979}"
+    4. "{'Open World': 32644, 'Action': 23539, 'Multiplayer': 21748, 'Crime': 19422, 'Automobile Sim': 18774, 'Third Person': 18660, 'First-Person': 18275, 'Mature': 15293, 'Shooter': 14955, 'Adventure': 13643, 'Singleplayer': 12512, 'Third-Person Shooter': 11990, 'Racing': 11577, 'Co-op': 10275, 'Sandbox': 10006, 'Atmospheric': 9936, 'Funny': 9403, 'Great Soundtrack': 8735, 'Comedy': 8604, 'Moddable': 7084}"
+    5. "{'FPS': 9831, 'PvP': 9162, 'e-sports': 9072, 'Multiplayer': 9063, 'Tactical': 9056, 'Shooter': 9053, 'Competitive': 8973, 'Online Co-Op': 8944, 'Action': 8928, 'Hero Shooter': 8887, 'Team-Based': 5637, 'Military': 4966, 'Strategy': 4921, 'First-Person': 4902, 'Co-op': 4874, 'War': 4867, 'Realistic': 4864, 'Destruction': 4857, 'Difficult': 2103, '3D': 1892}"
+
+user_score
+  2024년 5월 자료형: int64
+    1. 0
+    2. 46
+    3. 77
+    4. 97
+    5. 95
+  2025년 3월 자료형: int64
+    1. 0
+    2. 46
+    3. 77
+    4. 97
+    5. 55
+
+windows
+  2024년 5월 자료형: bool
+    1. True
+    2. False
+  2025년 3월 자료형: bool
+    1. True
+    2. False
+
+13. 데이터 비교의 한계와 향후 평가
+CSV 파일만으로 두 데이터셋의 수집 방식, 집계 기간, 플레이타임·가격·리뷰 지표의 정의와 단위가 동일한지 확정할 수 없습니다.
+따라서 이번 결과는 대안 프로젝트의 실현 가능성을 살펴보는 탐색적 분석입니다.
+향후 예측 모델의 최종 성능을 평가할 때는 학습·분석에 사용하지 않은 별도의 데이터 분할을 마련해야 합니다.
+이번 분석에서는 머신러닝 모델을 학습하지 않았고 원본 CSV도 수정하지 않았습니다.

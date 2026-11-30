@@ -1,0 +1,130 @@
+{
+  "model_name": "PlayWorth 2025 March price predictor",
+  "algorithm": "Refined Random Forest",
+  "hyperparameters": {
+    "n_estimators": 80,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1,
+    "max_features": 0.7,
+    "max_depth": 18,
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "model_file": "models\\price_model.joblib",
+  "target": "price_2025",
+  "target_unit": "원본 CSV의 price 단위; 통화/정의는 확인되지 않음",
+  "training_reference_date": "2024-05-31",
+  "prediction_target_period": "2025-03 dataset snapshot",
+  "raw_input_features": [
+    "price_2024",
+    "release_date",
+    "required_age",
+    "dlc_count",
+    "achievements",
+    "windows",
+    "mac",
+    "linux",
+    "genres",
+    "categories",
+    "supported_languages",
+    "pct_pos_total",
+    "num_reviews_total"
+  ],
+  "feature_processing": {
+    "release_date": "2024-05-31 기준 경과 일수",
+    "genres_and_categories": "ast.literal_eval 후 학습 범주 기준 다중 레이블 원-핫 인코딩",
+    "supported_languages": "리스트 항목 개수",
+    "num_reviews_total": "log1p 및 리뷰 존재 여부 변수",
+    "pct_pos_total": "리뷰 수가 결측 또는 0 이하이면 결측 처리",
+    "missing_values": "학습 자료 기준 중간값 또는 최빈값 대체",
+    "unknown_categories": "학습 시 알 수 없던 범주는 인코딩에서 무시"
+  },
+  "cross_validation_reference": {
+    "r2_mean": 0.7992620652261755,
+    "description": "선택에 사용한 학습 자료의 5-fold CV 결과이며 최종 시험 성능이 아님"
+  },
+  "final_test_performance": {
+    "r2": 0.7235129358976777,
+    "mae": 1.709650433999564,
+    "rmse": 6.561089351420748,
+    "changed_mae": 5.093838762988807,
+    "changed_rmse": 11.492079126445157,
+    "unchanged_mae": 0.8285440619483052,
+    "changed_games": 2620,
+    "unchanged_games": 10063
+  },
+  "persistence_baseline_test_performance": {
+    "r2": 0.5711391769705232,
+    "mae": 1.4110320901994797,
+    "rmse": 8.171404907149538,
+    "changed_mae": 6.8305801526717564,
+    "changed_rmse": 17.97865015651569,
+    "unchanged_mae": 0.0,
+    "changed_games": 2620,
+    "unchanged_games": 10063
+  },
+  "data": {
+    "may_rows": 83646,
+    "march_rows": 89618,
+    "joined_rows": 74736,
+    "candidate_rows": 63415,
+    "may_appid_dtype": "int64",
+    "march_appid_dtype": "int64",
+    "missing_appids": {
+      "may_2024": 0,
+      "march_2025": 0
+    },
+    "duplicate_appids": {
+      "may_2024": 0,
+      "march_2025": 0
+    },
+    "prior_price_excluded": 11321,
+    "invalid_target_excluded": 0,
+    "target_zero_rows": 345,
+    "list_parse_failures": {
+      "genres": 0,
+      "categories": 0,
+      "supported_languages": 0
+    },
+    "train_rows": 50732,
+    "test_rows": 12683,
+    "train_test_split": {
+      "train_size": 0.8,
+      "test_size": 0.2,
+      "random_state": 42
+    },
+    "test_set_used_for_model_fit": false,
+    "test_set_used_for_additional_tuning_or_model_selection": false
+  },
+  "library_versions": {
+    "python": "3.14.10",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.9.1",
+    "joblib": "1.6.0"
+  },
+  "limitations": {
+    "price_comparability": "두 시점 가격의 단위·통화·정의가 같은지는 확인되지 않았습니다.",
+    "temporal_generalization": "2024년 5월과 2025년 3월 자료만 사용했으므로 실제 미래 시점에 대한 시간적 일반화 성능은 검증되지 않았습니다."
+  },
+  "serialization_check": {
+    "input": {
+      "price_2024": 1.99,
+      "release_date": "2022-04-05",
+      "required_age": 0,
+      "dlc_count": 0,
+      "achievements": 0,
+      "windows": true,
+      "mac": false,
+      "linux": false,
+      "genres": "['Education']",
+      "categories": "['Tracked Controller Support', 'VR Only']",
+      "supported_languages": "['English']",
+      "pct_pos_total": -1,
+      "num_reviews_total": -1
+    },
+    "prediction_before_save": 1.888090000552636,
+    "source": "최종 시험 자료의 첫 행; 모델 선택이 아닌 저장 전후 로드 검증에만 사용",
+    "absolute_tolerance": 1e-12
+  }
+}

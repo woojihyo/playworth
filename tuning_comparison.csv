@@ -1,0 +1,17 @@
+row_type,model,candidate_id,is_best,n_estimators,max_depth,min_samples_split,min_samples_leaf,max_features,r2_mean,r2_std,mae_mean,mae_std,rmse_mean,rmse_std,changed_mae_mean,changed_mae_std,changed_rmse_mean,changed_rmse_std,changed_validation_games
+randomized_search_candidate,RandomForest search candidate,1.0,False,80.0,15.0,10.0,4.0,0.7,0.6485386944337762,0.07060132095441705,,,,,,,,,
+randomized_search_candidate,RandomForest search candidate,2.0,True,80.0,15.0,2.0,1.0,0.7,0.7956375758782832,0.0475213424793466,,,,,,,,,
+randomized_search_candidate,RandomForest search candidate,3.0,False,250.0,15.0,2.0,1.0,sqrt,0.6521329985464549,0.041898783882048755,,,,,,,,,
+randomized_search_candidate,RandomForest search candidate,4.0,False,80.0,,2.0,2.0,1.0,0.7187702694845404,0.0800579266464828,,,,,,,,,
+randomized_search_candidate,RandomForest search candidate,5.0,False,80.0,25.0,2.0,4.0,1.0,0.6179410288707475,0.08461951931858838,,,,,,,,,
+randomized_search_candidate,RandomForest search candidate,6.0,False,80.0,15.0,2.0,4.0,0.7,0.6496264244517291,0.07217095651593869,,,,,,,,,
+randomized_search_candidate,RandomForest search candidate,7.0,False,80.0,25.0,5.0,1.0,sqrt,0.686199699109711,0.04105872327880355,,,,,,,,,
+randomized_search_candidate,RandomForest search candidate,8.0,False,150.0,25.0,10.0,1.0,0.7,0.7874049340203318,0.050022573670363744,,,,,,,,,
+randomized_search_candidate,RandomForest search candidate,9.0,False,250.0,40.0,5.0,4.0,1.0,0.621439153503409,0.0950731121306504,,,,,,,,,
+randomized_search_candidate,RandomForest search candidate,10.0,False,80.0,15.0,2.0,2.0,sqrt,0.5930569052866668,0.08079784371300253,,,,,,,,,
+randomized_search_candidate,RandomForest search candidate,11.0,False,250.0,25.0,10.0,2.0,1.0,0.7077439490526909,0.07862855097467301,,,,,,,,,
+randomized_search_candidate,RandomForest search candidate,12.0,False,250.0,25.0,2.0,1.0,1.0,0.7924497926563445,0.05828264472638817,,,,,,,,,
+model_comparison,Persistence Baseline,,False,,,,,,0.5712315876938103,0.18261452802927827,1.4000733710415885,0.08298632812904054,8.308484114378771,0.8370095515453514,6.949219231442106,0.31068389165982707,18.508211672344252,1.7788749299461453,10216.0
+model_comparison,RandomForest baseline (80 trees),,False,80.0,,,,,0.7890403292773496,0.059464480903528336,1.7551462024164344,0.06513328610155525,5.966540127151358,0.7237492864125071,5.035558907078332,0.15460195910818036,10.474654964624705,0.5955422524368111,10216.0
+model_comparison,RandomForest tuned,2.0,True,80.0,15.0,2.0,1.0,0.7,0.7956375758782832,0.0475213424793466,1.6612541786390682,0.07140298410299468,5.921532920159902,0.8681933866300217,5.141624586793899,0.14599788743624956,10.434644374075143,0.4334264988839702,10216.0
+model_comparison,HistGradientBoostingRegressor,,False,,,,,,0.6177477999538405,0.08199704655127638,1.9458416814813915,0.07971620617148498,8.4714192422742,3.1120153635600065,5.663344870192013,0.21077264263840148,12.25761385210308,1.3005388405574672,10216.0

@@ -1,0 +1,13 @@
+row_type,algorithm,candidate_id,is_search_best,n_estimators,min_samples_split,min_samples_leaf,max_features,max_depth,r2_mean,r2_std
+search_candidate,RandomForest refined search,3,True,80,2,1,0.7,18,0.7992620652261755,0.0498951865620528
+search_candidate,RandomForest refined search,12,False,250,2,1,0.6,21,0.7982239239976626,0.04508467164047027
+search_candidate,RandomForest refined search,2,False,250,2,1,0.6,12,0.7981420821734295,0.04408556225011673
+search_candidate,RandomForest refined search,5,False,150,2,1,0.9,12,0.7979495565069964,0.05816143936845052
+search_candidate,RandomForest refined search,11,False,150,2,1,0.5,21,0.7979295519241997,0.04263918021830553
+search_candidate,RandomForest refined search,6,False,80,2,1,0.8,21,0.7977627237566975,0.05097119021795564
+search_candidate,RandomForest refined search,7,False,80,2,1,0.6,18,0.7972321223535372,0.0478428452702
+search_candidate,RandomForest refined search,10,False,80,2,1,0.9,21,0.797064748707273,0.05518083266914534
+search_candidate,RandomForest refined search,8,False,80,2,1,0.6,21,0.7969576578131365,0.04590922974499043
+search_candidate,RandomForest refined search,4,False,80,2,1,0.5,21,0.7952599313934955,0.04293655654863177
+search_candidate,RandomForest refined search,9,False,80,2,1,0.9,12,0.7951238715176754,0.05768002786854509
+search_candidate,RandomForest refined search,1,False,80,2,1,0.5,12,0.789424868785262,0.04203328199987813

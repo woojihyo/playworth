@@ -1,0 +1,9 @@
+row_type,algorithm,candidate_id,is_search_best,n_estimators,min_samples_split,min_samples_leaf,max_features,max_depth,r2_mean,r2_std
+search_candidate,ExtraTrees search,5,True,150,5,1,0.7,25.0,0.7866812387582093,0.06384177091988721
+search_candidate,ExtraTrees search,4,False,80,2,1,0.7,15.0,0.7858476136764689,0.06108377687263913
+search_candidate,ExtraTrees search,1,False,150,5,1,0.7,15.0,0.7835776760541573,0.06172235536371566
+search_candidate,ExtraTrees search,6,False,250,2,1,0.7,,0.7835338191789673,0.06239572567959133
+search_candidate,ExtraTrees search,2,False,250,2,1,1.0,,0.775674089763586,0.06944719494809513
+search_candidate,ExtraTrees search,8,False,150,5,2,0.7,25.0,0.7232691904127337,0.09746568503547728
+search_candidate,ExtraTrees search,3,False,80,2,2,1.0,15.0,0.7222919137922241,0.08471687196260137
+search_candidate,ExtraTrees search,7,False,150,5,2,0.7,15.0,0.7207110087348144,0.09659163680153253
