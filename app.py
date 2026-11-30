@@ -1,6 +1,7 @@
 """PlayWorth 한국어 터미널 프로그램의 사용자 인터페이스입니다."""
 
 import sys
+from decimal import Decimal
 from typing import Callable
 
 from price_service import Game, PricePrediction, PriceService, PriceServiceError
@@ -9,6 +10,14 @@ from value_service import (
     ValueService,
     ValueServiceError,
     parse_playtime,
+)
+from wishlist_service import (
+    PurchasePlan,
+    WishlistService,
+    WishlistItem,
+    WishlistServiceError,
+    WishlistSummary,
+    parse_budget,
 )
 
 
@@ -181,6 +190,225 @@ def _run_value_feature(
         output_fn("잘못된 메뉴 번호입니다. 0부터 2 사이의 번호를 입력해 주세요.")
 
 
+def _show_wishlist_items(
+    wishlist: WishlistService,
+    output_fn: Callable[[str], None],
+) -> None:
+    """현재 위시리스트를 번호와 가격으로 보여줍니다."""
+    if not wishlist.items:
+        output_fn("위시리스트가 비어 있습니다.")
+        return
+
+    output_fn("\n[등록된 위시리스트]")
+    for index, item in enumerate(wishlist.items, start=1):
+        output_fn(
+            f"{index}. {item.game_name} (AppID: {item.appid}) - "
+            f"기준 가격: {_format_money(item.base_price)}, "
+            f"AI 예측 가격: {_format_money(item.predicted_price)}"
+        )
+
+
+def _format_money(amount: Decimal) -> str:
+    """매우 큰 유한 금액도 과도한 문자열을 만들지 않도록 표시합니다."""
+    if amount and abs(amount.adjusted()) > 12:
+        return f"{amount:.2E}"
+    return f"{amount:.2f}"
+
+
+def _read_budget(
+    input_fn: Callable[[str], str],
+    output_fn: Callable[[str], None],
+) -> Decimal | None:
+    """유효한 예산을 받을 때까지 다시 묻고, q면 분석을 취소합니다."""
+    while True:
+        value = input_fn("구매 가능 예산을 입력하세요 (q: 취소): ").strip()
+        if value.casefold() == "q":
+            return None
+        try:
+            return parse_budget(value)
+        except WishlistServiceError as error:
+            output_fn(str(error))
+
+
+def _print_purchase_plan(
+    plan: PurchasePlan,
+    output_fn: Callable[[str], None],
+) -> None:
+    """한 가격 기준의 구매 게임과 제외 게임을 출력합니다."""
+    output_fn(f"\n[{plan.price_basis} 기준 추천 조합]")
+    output_fn(f"구매 가능 게임 수: {plan.game_count}개")
+    if plan.selected_items:
+        for index, item in enumerate(plan.selected_items, start=1):
+            price = (
+                item.base_price
+                if plan.price_basis == "기준 가격"
+                else item.predicted_price
+            )
+            output_fn(f"{index}. {item.game_name} - 가격: {_format_money(price)}")
+    else:
+        output_fn("예산 내에서 구매할 수 있는 게임이 없습니다.")
+
+    output_fn(f"총 구매 비용: {_format_money(plan.total_cost)}")
+    output_fn(f"남은 예산: {_format_money(plan.remaining_budget)}")
+    if plan.excluded_items:
+        output_fn("예산 때문에 제외된 게임:")
+        for item in plan.excluded_items:
+            price = (
+                item.base_price
+                if plan.price_basis == "기준 가격"
+                else item.predicted_price
+            )
+            output_fn(f"- {item.game_name} - 가격: {_format_money(price)}")
+    else:
+        output_fn("예산 때문에 제외된 게임: 없음")
+
+
+def _print_wishlist_summary(
+    summary: WishlistSummary,
+    items: tuple[WishlistItem, ...],
+    output_fn: Callable[[str], None],
+) -> None:
+    """전체 위시리스트 합계와 두 가격 기준의 구매 계획을 출력합니다."""
+    output_fn("\n[위시리스트 구매 계획]")
+    output_fn(f"등록된 게임 수: {summary.item_count}개")
+    output_fn(f"전체 기준 가격 합계: {_format_money(summary.total_base_price)}")
+    output_fn(
+        f"전체 AI 예측 가격 합계: {_format_money(summary.total_predicted_price)}"
+    )
+    output_fn(
+        f"전체 예상 절약 금액: "
+        f"{'+' if summary.total_expected_savings >= 0 else ''}"
+        f"{_format_money(summary.total_expected_savings)}"
+    )
+    output_fn(f"사용자 구매 가능 예산: {_format_money(summary.budget)}")
+    output_fn(
+        "모든 게임 구매 가능 여부 (기준 가격): "
+        f"{'가능' if summary.all_base_affordable else '불가능'}"
+    )
+    output_fn(
+        "모든 게임 구매 가능 여부 (AI 예측 가격): "
+        f"{'가능' if summary.all_predicted_affordable else '불가능'}"
+    )
+    output_fn(
+        "모든 게임 구매에 추가로 필요한 예산 (기준 가격): "
+        f"{_format_money(summary.additional_base_budget)}"
+    )
+    output_fn(
+        "모든 게임 구매에 추가로 필요한 예산 (AI 예측 가격): "
+        f"{_format_money(summary.additional_predicted_budget)}"
+    )
+
+    _print_purchase_plan(summary.base_plan, output_fn)
+    _print_purchase_plan(summary.predicted_plan, output_fn)
+    additional_games = (
+        summary.predicted_plan.game_count - summary.base_plan.game_count
+    )
+    output_fn(
+        "AI 예측 가격 기준 추가 구매 가능 게임 수: "
+        f"{additional_games:+d}개"
+    )
+
+    if items:
+        output_fn(f"가격 단위: {items[0].target_unit}")
+        output_fn(f"최종 시험 R²: {items[0].test_r2}")
+    else:
+        output_fn("가격 단위: 원본 CSV의 price 단위 (통화 미확인)")
+        output_fn("최종 시험 R²: 등록된 게임이 없어 예측값이 없습니다.")
+    output_fn(
+        "안내: 추천은 모든 게임의 우선순위가 같다고 보고 구매 게임 수를 "
+        "최대화한 뒤 총비용을 낮추는 기준입니다. 개인 선호도나 재미를 "
+        "평가하지 않습니다."
+    )
+    output_fn(
+        "가격 예측은 2024년 5월 정보를 활용한 2025년 3월 데이터 "
+        "스냅샷입니다. 실제 할인 일정이나 실시간 Steam 가격을 예측하지 않습니다."
+    )
+
+
+def _run_wishlist_feature(
+    service: PriceService,
+    input_fn: Callable[[str], str],
+    output_fn: Callable[[str], None],
+) -> None:
+    """위시리스트를 관리하고 기준 가격별 구매 계획을 계산합니다."""
+    wishlist = WishlistService()
+    while True:
+        output_fn("\n[위시리스트 기반 구매 계획]")
+        output_fn("1. 구매 희망 게임 추가")
+        output_fn("2. 등록된 게임 목록 확인")
+        output_fn("3. 등록된 게임 삭제")
+        output_fn("4. 예산 입력 및 구매 계획 분석")
+        output_fn("0. 메인 메뉴로 돌아가기")
+        choice = input_fn("메뉴 번호를 선택하세요: ").strip()
+
+        if choice == "0":
+            return
+        if choice == "1":
+            try:
+                game = _select_game(service, input_fn, output_fn)
+            except PriceServiceError as error:
+                output_fn(f"게임 검색 오류: {error}")
+                continue
+            if game is None:
+                continue
+            if wishlist.contains_appid(game.appid):
+                output_fn(f"{game.name} 게임은 이미 위시리스트에 있습니다.")
+                continue
+            try:
+                prediction = service.predict_price(game)
+                added = wishlist.add_game(game, prediction)
+            except (PriceServiceError, WishlistServiceError) as error:
+                output_fn(f"위시리스트 추가 오류: {error}")
+                continue
+            if added:
+                output_fn(
+                    f"{game.name} 게임을 추가했습니다. "
+                    f"기준 가격 {game.base_price:.2f}, "
+                    f"AI 예측 가격 {prediction.predicted_price:.2f}"
+                )
+            else:
+                output_fn(f"{game.name} 게임은 이미 위시리스트에 있습니다.")
+            continue
+        if choice == "2":
+            _show_wishlist_items(wishlist, output_fn)
+            continue
+        if choice == "3":
+            if not wishlist.items:
+                output_fn("삭제할 게임이 없습니다. 위시리스트가 비어 있습니다.")
+                continue
+            _show_wishlist_items(wishlist, output_fn)
+            while True:
+                selection = input_fn(
+                    "삭제할 게임 번호를 입력하세요 (0: 취소): "
+                ).strip()
+                if selection == "0":
+                    break
+                try:
+                    selected_index = int(selection)
+                    removed_item = wishlist.remove_game(selected_index)
+                except WishlistServiceError as error:
+                    output_fn(str(error))
+                    continue
+                except ValueError:
+                    output_fn("목록에 표시된 번호를 입력해 주세요.")
+                    continue
+                output_fn(f"{removed_item.game_name} 게임을 삭제했습니다.")
+                break
+            continue
+        if choice == "4":
+            budget = _read_budget(input_fn, output_fn)
+            if budget is None:
+                continue
+            try:
+                summary = wishlist.analyze_budget(budget)
+            except WishlistServiceError as error:
+                output_fn(f"구매 계획 분석 오류: {error}")
+                continue
+            _print_wishlist_summary(summary, wishlist.items, output_fn)
+            continue
+        output_fn("잘못된 메뉴 번호입니다. 0부터 4 사이의 번호를 입력해 주세요.")
+
+
 def run_cli(
     service: PriceService,
     input_fn: Callable[[str], str] = input,
@@ -212,7 +440,7 @@ def run_cli(
             _run_value_feature(service, input_fn, output_fn)
             continue
         if choice == "3":
-            output_fn("해당 기능은 아직 개발 중입니다.")
+            _run_wishlist_feature(service, input_fn, output_fn)
             continue
         output_fn("잘못된 메뉴 번호입니다. 0부터 3 사이의 번호를 입력해 주세요.")
 
