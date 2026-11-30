@@ -1,0 +1,629 @@
+{
+  "experiment": "OOF-only weighted blending",
+  "selection_criterion": "5-fold mean R2; MAE and RMSE reported as secondary metrics",
+  "oof_validation": {
+    "train_rows": 50732,
+    "folds": 5,
+    "shuffle": true,
+    "random_state": 42,
+    "train_appid_sha256": "ea240dd0c3089ac87deb67b89f6cfadc63db92327dac3ccdf5926708bf6634c8",
+    "holdout_appid_sha256_metadata_only": "95ee9ec12fd04af4531a3014d177f2959a1fc47cfc8cf6e9d0de9c7e1685f213",
+    "protocol_signature": "7eb7819798276dcd6bc060b1592e08d92e8deb22cf2aaf47ffa142fe27990553",
+    "holdout_read_or_evaluated": false,
+    "base_oof_scores_used_for_weight_selection": true,
+    "selection_scores_are_exploratory": true
+  },
+  "candidate_sets": {
+    "common_abc_grid_count": 232,
+    "individual_four_model_grid_count": 1771,
+    "individual_four_model_available": true,
+    "individual_model_name_to_prediction_key": {
+      "RF": "RF",
+      "ET": "ET",
+      "CB": "B",
+      "LGB": "C"
+    }
+  },
+  "baseline_existing_ensemble": {
+    "candidate_id": "A=1.0000|B=0.0000|C=0.0000",
+    "model_set": "A/B/C",
+    "weights": {
+      "A": 1.0,
+      "B": 0.0,
+      "C": 0.0
+    },
+    "selection_scope": "기존 50:50 앙상블 A 단독",
+    "cv_metrics": {
+      "r2_mean": 0.8122800758303962,
+      "r2_std": 0.054794103181671765,
+      "mae_mean": 1.6109111640426559,
+      "mae_std": 0.0648474236833937,
+      "rmse_mean": 5.5999974789310665,
+      "rmse_std": 0.5743937046707276
+    },
+    "pooled_metrics": {
+      "n": 50732,
+      "r2": 0.835244612441141,
+      "mae": 1.6109135590987353,
+      "rmse": 5.6235374269673954
+    }
+  },
+  "best_common_abc": {
+    "candidate_id": "A=0.6000|B=0.0000|C=0.4000",
+    "model_set": "A/B/C",
+    "weights": {
+      "A": 0.6,
+      "B": 0.0,
+      "C": 0.4
+    },
+    "selection_scope": "전체 학습 OOF 탐색",
+    "cv_metrics": {
+      "r2_mean": 0.8177822268095468,
+      "r2_std": 0.05457506244441867,
+      "mae_mean": 1.6117208905959868,
+      "mae_std": 0.0658744816609435,
+      "rmse_mean": 5.508888613752637,
+      "rmse_std": 0.6207829245655276
+    },
+    "pooled_metrics": {
+      "n": 50732,
+      "r2": 0.8402864865618287,
+      "mae": 1.6117230758882777,
+      "rmse": 5.536822602716183
+    }
+  },
+  "best_individual_four_model": {
+    "candidate_id": "RF=0.4000|ET=0.1500|CB=0.0500|LGB=0.4000",
+    "model_set": "RF/ET/CB/LGB",
+    "weights": {
+      "RF": 0.4,
+      "ET": 0.15,
+      "CB": 0.05,
+      "LGB": 0.4
+    },
+    "selection_scope": "전체 학습 OOF 탐색",
+    "cv_metrics": {
+      "r2_mean": 0.8186849745679077,
+      "r2_std": 0.053895233530755496,
+      "mae_mean": 1.619214747972497,
+      "mae_std": 0.06585063560423275,
+      "rmse_mean": 5.499353826372391,
+      "rmse_std": 0.6068671182469245
+    },
+    "pooled_metrics": {
+      "n": 50732,
+      "r2": 0.840904524730208,
+      "mae": 1.619216875584373,
+      "rmse": 5.526099388016942
+    }
+  },
+  "best_static_candidate_overall": {
+    "candidate_id": "RF=0.4000|ET=0.1500|CB=0.0500|LGB=0.4000",
+    "model_set": "RF+ET+CB+LGB",
+    "weights": {
+      "RF": 0.4,
+      "ET": 0.15,
+      "CB": 0.05,
+      "LGB": 0.4
+    },
+    "selection_scope": "전체 공통 가중치 탐색",
+    "cv_metrics": {
+      "r2_mean": 0.8186849745679077,
+      "r2_std": 0.053895233530755496,
+      "mae_mean": 1.619214747972497,
+      "mae_std": 0.06585063560423275,
+      "rmse_mean": 5.499353826372391,
+      "rmse_std": 0.6068671182469245
+    },
+    "pooled_metrics": {
+      "n": 50732,
+      "r2": 0.840904524730208,
+      "mae": 1.619216875584373,
+      "rmse": 5.526099388016942
+    }
+  },
+  "best_overall_candidate_including_price_segments": {
+    "candidate_id": "segment_low_best__high_B 50%, C 50%",
+    "model_set": "A+B+C",
+    "weights": {
+      "A": 0.95,
+      "B": 0.0,
+      "C": 0.05
+    },
+    "selection_scope": "전체 가중치 및 가격대별 후보 중 5-fold 평균 R² 최선",
+    "cv_metrics": {
+      "r2_mean": 0.8210364999379973,
+      "r2_std": 0.057512799967199324,
+      "mae_mean": 1.5927274794836017,
+      "mae_std": 0.06235105391099392,
+      "rmse_mean": 5.434433852663344,
+      "rmse_std": 0.5626846230939316
+    },
+    "pooled_metrics": {
+      "n": 50732,
+      "r2": 0.8448181108860641,
+      "mae": 1.5927296060011868,
+      "rmse": 5.4577079798200785
+    },
+    "high_price_weights": {
+      "A": 0.0,
+      "B": 0.5,
+      "C": 0.5
+    }
+  },
+  "keep_existing_ensemble_if_not_improved": false,
+  "price_segment_experiment": {
+    "threshold_price_2024": 100.0,
+    "under_threshold_count": 50632,
+    "at_or_above_threshold_count": 100,
+    "low_price_best_weights": {
+      "A": 0.95,
+      "B": 0.0,
+      "C": 0.05
+    },
+    "high_price_fixed_candidates": [
+      {
+        "name": "A 단독",
+        "weights": {
+          "A": 1.0,
+          "B": 0.0,
+          "C": 0.0
+        },
+        "cv_metrics": {
+          "r2_mean": 0.6905382311141748,
+          "r2_std": 0.17151703283018466,
+          "mae_mean": 51.5293405996811,
+          "mae_std": 5.742804258650671,
+          "rmse_mean": 67.71366603738161,
+          "rmse_std": 12.282422825297784
+        },
+        "pooled_metrics": {
+          "n": 100,
+          "r2": 0.8490695721065283,
+          "mae": 51.408319010355335,
+          "rmse": 68.69720826656224
+        }
+      },
+      {
+        "name": "A 50%, B 50%",
+        "weights": {
+          "A": 0.5,
+          "B": 0.5,
+          "C": 0.0
+        },
+        "cv_metrics": {
+          "r2_mean": 0.7080966210049099,
+          "r2_std": 0.17832031637767484,
+          "mae_mean": 46.91540257105212,
+          "mae_std": 4.479750341428134,
+          "rmse_mean": 63.352117648168814,
+          "rmse_std": 9.725016206659026
+        },
+        "pooled_metrics": {
+          "n": 100,
+          "r2": 0.8707587535190341,
+          "mae": 46.603191401174406,
+          "rmse": 63.569860118606485
+        }
+      },
+      {
+        "name": "A 50%, C 50%",
+        "weights": {
+          "A": 0.5,
+          "B": 0.0,
+          "C": 0.5
+        },
+        "cv_metrics": {
+          "r2_mean": 0.7319647628331695,
+          "r2_std": 0.15468302135638837,
+          "mae_mean": 46.22891256568103,
+          "mae_std": 7.301007512913959,
+          "rmse_mean": 61.870264868719275,
+          "rmse_std": 13.316805091053729
+        },
+        "pooled_metrics": {
+          "n": 100,
+          "r2": 0.8748739471285124,
+          "mae": 45.657982300345076,
+          "rmse": 62.549603238856314
+        }
+      },
+      {
+        "name": "B 50%, C 50%",
+        "weights": {
+          "A": 0.0,
+          "B": 0.5,
+          "C": 0.5
+        },
+        "cv_metrics": {
+          "r2_mean": 0.7273030318208228,
+          "r2_std": 0.17767321685332055,
+          "mae_mean": 43.55540634024536,
+          "mae_std": 7.218928354673166,
+          "rmse_mean": 61.25982077578766,
+          "rmse_std": 13.82462970935109
+        },
+        "pooled_metrics": {
+          "n": 100,
+          "r2": 0.8788138139749757,
+          "mae": 42.89556883228059,
+          "rmse": 61.55697156650096
+        }
+      }
+    ],
+    "best_high_group_candidate": {
+      "candidate_id": "high_A 50%, C 50%",
+      "model_set": "A/B/C, 고가군만",
+      "weights": {
+        "A": 0.5,
+        "B": 0.0,
+        "C": 0.5
+      },
+      "selection_scope": "고가군 지정 고정 후보 중 5-fold 평균 R²",
+      "cv_metrics": {
+        "r2_mean": 0.7319647628331695,
+        "r2_std": 0.15468302135638837,
+        "mae_mean": 46.22891256568103,
+        "mae_std": 7.301007512913959,
+        "rmse_mean": 61.870264868719275,
+        "rmse_std": 13.316805091053729
+      },
+      "pooled_metrics": {
+        "n": 100,
+        "r2": 0.8748739471285124,
+        "mae": 45.657982300345076,
+        "rmse": 62.549603238856314
+      }
+    },
+    "best_segment_composite": {
+      "candidate_id": "segment_low_best__high_B 50%, C 50%",
+      "model_set": "A/B/C, gated by 2024 price",
+      "weights": {
+        "A": 0.95,
+        "B": 0.0,
+        "C": 0.05
+      },
+      "selection_scope": "저가군 grid + 고가군 고정 후보",
+      "cv_metrics": {
+        "r2_mean": 0.8210364999379973,
+        "r2_std": 0.057512799967199324,
+        "mae_mean": 1.5927274794836017,
+        "mae_std": 0.06235105391099392,
+        "rmse_mean": 5.434433852663344,
+        "rmse_std": 0.5626846230939316
+      },
+      "pooled_metrics": {
+        "n": 50732,
+        "r2": 0.8448181108860641,
+        "mae": 1.5927296060011868,
+        "rmse": 5.4577079798200785
+      },
+      "high_price_weights": {
+        "A": 0.0,
+        "B": 0.5,
+        "C": 0.5
+      }
+    },
+    "high_group_weight_search_limited_to_fixed_candidates": true
+  },
+  "four_fold_weight_selection": {
+    "not_nested_cv": true,
+    "caveat": "OOF rows used for selecting weights may come from component models trained with the held-out fold; this is not independent evaluation.",
+    "abc": {
+      "selections": [
+        {
+          "validation_fold": 1,
+          "training_folds": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "candidate_id": "A=0.6500|B=0.0000|C=0.3500",
+          "model_names": [
+            "A",
+            "B",
+            "C"
+          ],
+          "weights": {
+            "A": 0.65,
+            "B": 0.0,
+            "C": 0.35
+          },
+          "selection_mean_r2": 0.7963289249571589,
+          "validation_metrics": {
+            "n": 10147,
+            "r2": 0.90337185415971,
+            "mae": 1.6541613400003774,
+            "rmse": 5.711272994245517
+          }
+        },
+        {
+          "validation_fold": 2,
+          "training_folds": [
+            1,
+            3,
+            4,
+            5
+          ],
+          "candidate_id": "A=0.5500|B=0.0000|C=0.4500",
+          "model_names": [
+            "A",
+            "B",
+            "C"
+          ],
+          "weights": {
+            "A": 0.55,
+            "B": 0.0,
+            "C": 0.45
+          },
+          "selection_mean_r2": 0.812544450529273,
+          "validation_metrics": {
+            "n": 10147,
+            "r2": 0.8380382650464371,
+            "mae": 1.684418055151501,
+            "rmse": 6.486331320965914
+          }
+        },
+        {
+          "validation_fold": 3,
+          "training_folds": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "candidate_id": "A=0.7500|B=0.0000|C=0.2500",
+          "model_names": [
+            "A",
+            "B",
+            "C"
+          ],
+          "weights": {
+            "A": 0.75,
+            "B": 0.0,
+            "C": 0.25
+          },
+          "selection_mean_r2": 0.8256150490207885,
+          "validation_metrics": {
+            "n": 10146,
+            "r2": 0.7830242569556307,
+            "mae": 1.5451143008109145,
+            "rmse": 5.15385358820854
+          }
+        },
+        {
+          "validation_fold": 4,
+          "training_folds": [
+            1,
+            2,
+            3,
+            5
+          ],
+          "candidate_id": "A=0.6000|B=0.0000|C=0.4000",
+          "model_names": [
+            "A",
+            "B",
+            "C"
+          ],
+          "weights": {
+            "A": 0.6,
+            "B": 0.0,
+            "C": 0.4
+          },
+          "selection_mean_r2": 0.8259789347976674,
+          "validation_metrics": {
+            "n": 10146,
+            "r2": 0.7849953948570653,
+            "mae": 1.5345326437964262,
+            "rmse": 4.868788485208026
+          }
+        },
+        {
+          "validation_fold": 5,
+          "training_folds": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "candidate_id": "A=0.5500|B=0.0000|C=0.4500",
+          "model_names": [
+            "A",
+            "B",
+            "C"
+          ],
+          "weights": {
+            "A": 0.55,
+            "B": 0.0,
+            "C": 0.45
+          },
+          "selection_mean_r2": 0.8293273247966154,
+          "validation_metrics": {
+            "n": 10146,
+            "r2": 0.7709067679770674,
+            "mae": 1.6463801464785186,
+            "rmse": 5.447569401079213
+          }
+        }
+      ],
+      "cv_metrics": {
+        "r2_mean": 0.816067307799182,
+        "r2_std": 0.05523039950411161,
+        "mae_mean": 1.6129212972475475,
+        "mae_std": 0.06832750519470576,
+        "rmse_mean": 5.533563157941442,
+        "rmse_std": 0.6190411148433709
+      },
+      "pooled_metrics": {
+        "n": 50732,
+        "r2": 0.8388759911702837,
+        "mae": 1.6129235194505092,
+        "rmse": 5.56121783307511
+      }
+    },
+    "individual_four_model": {
+      "selections": [
+        {
+          "validation_fold": 1,
+          "training_folds": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "candidate_id": "RF=0.5000|ET=0.1000|CB=0.0500|LGB=0.3500",
+          "model_names": [
+            "RF",
+            "ET",
+            "CB",
+            "LGB"
+          ],
+          "weights": {
+            "RF": 0.5,
+            "ET": 0.1,
+            "CB": 0.05,
+            "LGB": 0.35
+          },
+          "selection_mean_r2": 0.7981989229421824,
+          "validation_metrics": {
+            "n": 10147,
+            "r2": 0.8980616633873254,
+            "mae": 1.6747748081403717,
+            "rmse": 5.866105479849007
+          }
+        },
+        {
+          "validation_fold": 2,
+          "training_folds": [
+            1,
+            3,
+            4,
+            5
+          ],
+          "candidate_id": "RF=0.3000|ET=0.2000|CB=0.0500|LGB=0.4500",
+          "model_names": [
+            "RF",
+            "ET",
+            "CB",
+            "LGB"
+          ],
+          "weights": {
+            "RF": 0.3,
+            "ET": 0.2,
+            "CB": 0.05,
+            "LGB": 0.45
+          },
+          "selection_mean_r2": 0.8128471350929902,
+          "validation_metrics": {
+            "n": 10147,
+            "r2": 0.8392706379434305,
+            "mae": 1.685239578172636,
+            "rmse": 6.461606829989796
+          }
+        },
+        {
+          "validation_fold": 3,
+          "training_folds": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "candidate_id": "RF=0.4500|ET=0.2000|CB=0.0500|LGB=0.3000",
+          "model_names": [
+            "RF",
+            "ET",
+            "CB",
+            "LGB"
+          ],
+          "weights": {
+            "RF": 0.45,
+            "ET": 0.2,
+            "CB": 0.05,
+            "LGB": 0.3
+          },
+          "selection_mean_r2": 0.8263977175868469,
+          "validation_metrics": {
+            "n": 10146,
+            "r2": 0.7859989889479231,
+            "mae": 1.5544608572511909,
+            "rmse": 5.118402057273524
+          }
+        },
+        {
+          "validation_fold": 4,
+          "training_folds": [
+            1,
+            2,
+            3,
+            5
+          ],
+          "candidate_id": "RF=0.3500|ET=0.2000|CB=0.0500|LGB=0.4000",
+          "model_names": [
+            "RF",
+            "ET",
+            "CB",
+            "LGB"
+          ],
+          "weights": {
+            "RF": 0.35,
+            "ET": 0.2,
+            "CB": 0.05,
+            "LGB": 0.4
+          },
+          "selection_mean_r2": 0.826339603990685,
+          "validation_metrics": {
+            "n": 10146,
+            "r2": 0.787212380458532,
+            "mae": 1.5371881197501944,
+            "rmse": 4.8436215740414985
+          }
+        },
+        {
+          "validation_fold": 5,
+          "training_folds": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "candidate_id": "RF=0.4000|ET=0.1000|CB=0.0000|LGB=0.5000",
+          "model_names": [
+            "RF",
+            "ET",
+            "CB",
+            "LGB"
+          ],
+          "weights": {
+            "RF": 0.4,
+            "ET": 0.1,
+            "CB": 0.0,
+            "LGB": 0.5
+          },
+          "selection_mean_r2": 0.8311149565449352,
+          "validation_metrics": {
+            "n": 10146,
+            "r2": 0.7678305018332316,
+            "mae": 1.6665071972322485,
+            "rmse": 5.484022443601723
+          }
+        }
+      ],
+      "cv_metrics": {
+        "r2_mean": 0.8156748345140885,
+        "r2_std": 0.05320760937561524,
+        "mae_mean": 1.6236341121093283,
+        "mae_std": 0.07160054896786468,
+        "rmse_mean": 5.55475167695111,
+        "rmse_std": 0.6364819513307115
+      },
+      "pooled_metrics": {
+        "n": 50732,
+        "r2": 0.8375606126033078,
+        "mae": 1.6236363344968172,
+        "rmse": 5.5838719295244506
+      }
+    }
+  }
+}
