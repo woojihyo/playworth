@@ -17,7 +17,7 @@ MODEL_PATH = PROJECT_FOLDER / "models" / "price_model.joblib"
 METADATA_PATH = PROJECT_FOLDER / "models" / "price_model_metadata.json"
 DATA_PATH = PROJECT_FOLDER / "dataset" / "games_may2024_cleaned.csv"
 
-DATA_COLUMNS = ["name", "price", *PREDICTOR_NAMES]
+DATA_COLUMNS = ["appid", "name", "price", *PREDICTOR_NAMES]
 
 
 class PriceServiceError(Exception):
@@ -31,6 +31,7 @@ class Game:
     name: str
     base_price: float
     raw_features: dict[str, Any]
+    appid: str = ""
 
 
 @dataclass(frozen=True)
@@ -166,6 +167,7 @@ class PriceService:
 
         games = games.rename(
             columns={
+                actual_columns["appid"]: "appid",
                 actual_columns["name"]: "name",
                 actual_columns["price"]: "price",
                 **{
@@ -174,9 +176,20 @@ class PriceService:
                 },
             }
         )
+        games["appid"] = games["appid"].astype("string").str.strip()
+        numeric_appids = pd.to_numeric(games["appid"], errors="coerce")
+        integer_appids = numeric_appids.notna() & numeric_appids.mod(1).eq(0)
+        games.loc[integer_appids, "appid"] = (
+            numeric_appids.loc[integer_appids]
+            .astype("Int64")
+            .astype("string")
+        )
         games["price"] = pd.to_numeric(games["price"], errors="coerce")
         games = games.loc[
-            games["name"].notna() & games["price"].gt(0)
+            games["appid"].notna()
+            & games["appid"].ne("")
+            & games["name"].notna()
+            & games["price"].gt(0)
         ].copy()
         games["name"] = games["name"].astype(str)
         games = games.reset_index(drop=True)
@@ -209,6 +222,7 @@ class PriceService:
                     name=row["name"],
                     base_price=float(row["price"]),
                     raw_features=raw_features,
+                    appid=str(row["appid"]),
                 )
             )
         return results
