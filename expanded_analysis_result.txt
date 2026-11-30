@@ -1,0 +1,214 @@
+PlayWorth 확장 특성 데이터 분석
+========================================================================
+
+분석 범위 및 누출 방지
+2024년 5월 원본 데이터와 2025년 3월의 AppID·price만 내부 결합에 사용했습니다. 2025년 가격 이외의 2025년 열은 읽지 않았습니다.
+기존 조건을 유지했습니다: AppID 일대일 inner join, 2024년 가격 > 0, 2025년 목표 가격 >= 0 (무료 전환 0 포함).
+기존과 동일하게 후보 63,415행을 80/20(random_state=42) 분할했습니다. 이 분석에는 학습 50,732행만 사용하고 기존 holdout 12,683행은 버렸습니다.
+기존 최종 시험용 데이터는 이전 성능 확인에 사용된 데이터이며 새로운 독립 시험 데이터가 아닙니다. 이번 분석은 시험 점수를 재계산하거나 시험 데이터를 변수 선택에 사용하지 않았습니다.
+train_price.py, tune_price.py, refine_price.py는 import하지 않았습니다. 이번 스크립트는 어떤 머신러닝 모델도 학습하지 않습니다.
+
+결합 및 학습 분할 확인
+2024년 5월 행: 83,646
+2025년 3월 행: 89,618
+AppID 결합 행: 74,736
+학습 후보 행: 63,415
+학습 분할 행: 50,732
+기존 holdout 행(분석하지 않음): 12,683
+AppID 자료형: 2024년 int64, 2025년 int64
+누락 AppID: {'may_2024': 0, 'march_2025': 0}
+중복 AppID: {'may_2024': 0, 'march_2025': 0}
+양수 기준 가격이 아니어서 제외: 11,321
+유효하지 않은 목표 가격으로 제외: 0
+학습 데이터 내 2025년 가격 0: 267
+
+2024년 5월 원본 입력 후보 열의 존재 여부
+- price_2024: 있음
+- release_date: 있음
+- required_age: 있음
+- dlc_count: 있음
+- achievements: 있음
+- windows: 있음
+- mac: 있음
+- linux: 있음
+- genres: 있음
+- categories: 있음
+- supported_languages: 있음
+- pct_pos_total: 있음
+- num_reviews_total: 있음
+- tags: 있음
+- developers: 있음
+- publishers: 있음
+- estimated_owners: 있음
+- peak_ccu: 있음
+- positive: 있음
+- negative: 있음
+- recommendations: 있음
+- metacritic_score: 있음
+- average_playtime_forever: 있음
+- median_playtime_forever: 있음
+- average_playtime_2weeks: 있음
+- median_playtime_2weeks: 있음
+- full_audio_languages: 있음
+- user_score: 있음
+
+실제 구조화 데이터 형식
+- categories: dtype=str, 파싱 실패=0
+  예시 원문: "['Single-player', 'Family Sharing']"
+  예시 원문: "['Single-player', 'Tracked Controller Support', 'VR Only', 'Family Sharing']"
+  예시 원문: "['Single-player', 'Steam Achievements', 'Family Sharing']"
+  파싱 결과: list (항목 2), list (항목 4), list (항목 3)
+- developers: dtype=str, 파싱 실패=0
+  예시 원문: "['BekkerDev Studio']"
+  예시 원문: "['Rubix Limited']"
+  예시 원문: "['Might and Delight']"
+  파싱 결과: list (항목 1), list (항목 1), list (항목 1)
+- full_audio_languages: dtype=str, 파싱 실패=0
+  예시 원문: "['English', 'Russian']"
+  예시 원문: "['English']"
+  예시 원문: '[]'
+  파싱 결과: list (항목 2), list (항목 1), list (항목 0)
+- genres: dtype=str, 파싱 실패=0
+  예시 원문: "['Action', 'Adventure', 'Indie', 'RPG']"
+  예시 원문: "['Simulation']"
+  예시 원문: "['Adventure', 'Casual', 'Indie']"
+  파싱 결과: list (항목 4), list (항목 1), list (항목 3)
+- publishers: dtype=str, 파싱 실패=0
+  예시 원문: "['BekkerDev Studio']"
+  예시 원문: "['Rubix Limited']"
+  예시 원문: "['Might and Delight']"
+  파싱 결과: list (항목 1), list (항목 1), list (항목 1)
+- supported_languages: dtype=str, 파싱 실패=0
+  예시 원문: "['English', 'Russian']"
+  예시 원문: "['English']"
+  예시 원문: "['English']"
+  파싱 결과: list (항목 2), list (항목 1), list (항목 1)
+- tags: dtype=str, 파싱 실패=0
+  예시 원문: "{'Action': 58, 'Adventure': 56, 'Indie': 56, 'RPG': 52, 'Platformer': 14, 'Pixel Graphics': 12, 'Retro': 12, '2D': 11, 'Puzzle-Platformer': 11, 'Gore': 11, 'Singleplayer': 11, 'Minimalist': 11, 'Magic': 11, 'Difficult':
+  예시 원문: "{'Flight': 46, 'Simulation': 41, 'Education': 40, 'Jet': 37, 'Military': 34, 'Stealth': 30, 'Walking Simulator': 26, 'VR': 25, 'Singleplayer': 19}"
+  예시 원문: "{'Adventure': 61, 'Indie': 53, 'Casual': 50, 'Point & Click': 23, 'Atmospheric': 16, 'Cute': 16, 'Singleplayer': 14, 'Relaxing': 9, 'Short': 9, 'Hand-drawn': 9, 'Puzzle': 6, 'Great Soundtrack': 5, '2D': 5}"
+  파싱 결과: dict (항목 20), dict (항목 9), dict (항목 13)
+리스트·태그 사전은 ast.literal_eval로 파싱했습니다. 파싱 실패 개수: categories=0, developers=0, full_audio_languages=0, genres=0, publishers=0, supported_languages=0, tags=0
+
+estimated_owners 범위 파싱
+유효한 '하한 - 상한' 문자열: 50,732/50,732 (100.00%)
+쉼표를 제거해 정수 하한·상한으로 변환하고, 중간값은 (하한 + 상한) / 2로 계산했습니다.
+중간값은 실제 판매량이 아니라 구간의 근사치입니다. 파싱 실패/결측: 0
+유효 범위 예시: ['0 - 20000', '0 - 20000', '50000 - 100000']
+
+플레이타임 품질 및 극단값
+- average_playtime_forever: 결측 0, 0 44,572 (87.86%), 양수 6,160, p50=0.00, p95=274.00, p99=1385.69, 최대=90780.00
+- median_playtime_forever: 결측 0, 0 44,572 (87.86%), 양수 6,160, p50=0.00, p95=274.00, p99=1126.69, 최대=110101.00
+- average_playtime_2weeks: 결측 0, 0 50,157 (98.87%), 양수 575, p50=0.00, p95=0.00, p99=11.00, 최대=5476.00
+- median_playtime_2weeks: 결측 0, 0 50,157 (98.87%), 양수 575, p50=0.00, p95=0.00, p99=11.00, 최대=5476.00
+플레이타임의 0은 실제 플레이 0시간인지, 미기록·수집 기준의 결과인지 이 파일만으로 단정하지 않았습니다. 로그 변환은 음수를 결측으로 처리하고 0은 log1p(0)=0으로 유지했습니다.
+num_reviews_total에서 -1 값: 22,107행 (원본 값을 결측과 동일하다고 단정하지 않았으며, 기존 전처리 규칙은 리뷰 수 기준으로 적용)
+pct_pos_total에서 -1 값: 22,107행 (원본 값을 결측과 동일하다고 단정하지 않았으며, 기존 전처리 규칙은 리뷰 수 기준으로 적용)
+
+가격 수준과 가격 변화
+학습 행 가격 기준: 2024 평균 8.8524, 2025 평균 8.5464
+가격 변화(2025 - 2024): 평균 -0.3060, 중앙값 +0.0000
+가격 상승/하락/유지: 상승 4,380행 (평균 변화 +6.3364, 중앙값 +3.0000), 하락 5,836행 (평균 변화 -7.4152, 중앙값 -4.0000), 유지 40,516행 (평균 변화 +0.0000, 중앙값 +0.0000)
+가격 변화 그룹별 선택 특성의 평균 / 중앙값:
+- 상승 (n=4,380)
+  price_2024: 평균 4.959, 중앙값 2.990
+  price_2025: 평균 11.295, 중앙값 6.990
+  price_change: 평균 6.336, 중앙값 3.000
+  positive_review_ratio: 평균 0.764, 중앙값 0.821
+  negative_review_ratio: 평균 0.236, 중앙값 0.179
+  tag_count: 평균 13.571, 중앙값 18.000
+  genre_count: 평균 2.929, 중앙값 3.000
+  supported_language_count: 평균 7.614, 중앙값 2.000
+  estimated_owners_midpoint: 평균 157166.667, 중앙값 10000.000
+  peak_ccu: 평균 196.461, 중앙값 0.000
+  log1p_peak_ccu: 평균 0.812, 중앙값 0.000
+  average_playtime_forever: 평균 108.907, 중앙값 0.000
+  log1p_average_playtime_forever: 평균 0.895, 중앙값 0.000
+  median_playtime_forever: 평균 88.825, 중앙값 0.000
+  log1p_median_playtime_forever: 평균 0.885, 중앙값 0.000
+  recommendations: 평균 2280.242, 중앙값 0.000
+- 하락 (n=5,836)
+  price_2024: 평균 11.822, 중앙값 6.990
+  price_2025: 평균 4.407, 중앙값 2.490
+  price_change: 평균 -7.415, 중앙값 -4.000
+  positive_review_ratio: 평균 0.763, 중앙값 0.819
+  negative_review_ratio: 평균 0.237, 중앙값 0.181
+  tag_count: 평균 13.254, 중앙값 16.000
+  genre_count: 평균 2.827, 중앙값 3.000
+  supported_language_count: 평균 7.585, 중앙값 2.000
+  estimated_owners_midpoint: 평균 116039.239, 중앙값 10000.000
+  peak_ccu: 평균 59.981, 중앙값 0.000
+  log1p_peak_ccu: 평균 0.644, 중앙값 0.000
+  average_playtime_forever: 평균 93.954, 중앙값 0.000
+  log1p_average_playtime_forever: 평균 0.753, 중앙값 0.000
+  median_playtime_forever: 평균 74.724, 중앙값 0.000
+  log1p_median_playtime_forever: 평균 0.748, 중앙값 0.000
+  recommendations: 평균 1393.819, 중앙값 0.000
+- 유지 (n=40,516)
+  price_2024: 평균 8.845, 중앙값 4.990
+  price_2025: 평균 8.845, 중앙값 4.990
+  price_change: 평균 0.000, 중앙값 0.000
+  positive_review_ratio: 평균 0.748, 중앙값 0.811
+  negative_review_ratio: 평균 0.252, 중앙값 0.189
+  tag_count: 평균 11.738, 중앙값 12.000
+  genre_count: 평균 2.782, 중앙값 3.000
+  supported_language_count: 평균 4.450, 중앙값 1.000
+  estimated_owners_midpoint: 평균 81175.708, 중앙값 10000.000
+  peak_ccu: 평균 49.682, 중앙값 0.000
+  log1p_peak_ccu: 평균 0.440, 중앙값 0.000
+  average_playtime_forever: 평균 76.307, 중앙값 0.000
+  log1p_average_playtime_forever: 평균 0.603, 중앙값 0.000
+  median_playtime_forever: 평균 66.828, 중앙값 0.000
+  log1p_median_playtime_forever: 평균 0.598, 중앙값 0.000
+  recommendations: 평균 899.774, 중앙값 0.000
+price_2025는 목표 가격 수준이고 price_change는 price_2025 - price_2024입니다. 두 대상을 구분해 상관 CSV에 저장했습니다.
+price_change와 price_2024는 정의상 price_2024를 공유하므로 두 변수의 상관에는 수학적 결합 및 평균 회귀가 반영될 수 있으며 인과관계로 해석하지 않습니다.
+
+Persistence Baseline 학습 데이터 5-fold 교차검증
+예측값은 각 검증 행의 2024년 가격 자체이며, 모델 fit 없이 학습 분할에만 KFold(n_splits=5, shuffle=True, random_state=42)를 적용했습니다.
+- fold 1: R²=0.769214, MAE=1.470989, RMSE=8.826448
+- fold 2: R²=0.729473, MAE=1.416898, RMSE=8.382978
+- fold 3: R²=0.338679, MAE=1.408332, RMSE=8.997724
+- fold 4: R²=0.570335, MAE=1.258376, RMSE=6.882754
+- fold 5: R²=0.448458, MAE=1.445772, RMSE=8.452516
+- R2 평균 ± 표본 표준편차: 0.571232 ± 0.182615
+- MAE 평균 ± 표본 표준편차: 1.400073 ± 0.082986
+- RMSE 평균 ± 표본 표준편차: 8.308484 ± 0.837010
+
+상관계수 분석
+expanded_feature_correlations.csv에는 각 수치형 입력 후보와 price_2025 및 price_change의 pairwise Pearson·Spearman 상관을 학습 데이터에서 계산해 저장했습니다.
+price_2025와 절대 Spearman 상관이 큰 수치 변수 상위 10개:
+- price_2024: Pearson=0.8246, Spearman=0.8880, n=50,732
+- peak_ccu: Pearson=0.0683, Spearman=0.3580, n=50,732
+- log1p_peak_ccu: Pearson=0.2725, Spearman=0.3580, n=50,732
+- log1p_num_reviews_total: Pearson=0.3343, Spearman=0.3270, n=28,625
+- recommendations: Pearson=0.0746, Spearman=0.3133, n=50,732
+- log1p_recommendations: Pearson=0.2210, Spearman=0.3133, n=50,732
+- num_reviews_total: Pearson=0.0766, Spearman=0.2974, n=50,732
+- positive: Pearson=0.0722, Spearman=0.2889, n=50,732
+- log1p_positive: Pearson=0.2040, Spearman=0.2889, n=50,732
+- review_count_from_positive_negative: Pearson=0.0768, Spearman=0.2859, n=50,732
+낮은 선형·단조 상관만으로 후보를 제외하지 않습니다. 태그·장르·개발사 효과, 임계값, 상호작용은 비선형 모델에서 유용할 수 있으므로 학습 분할 내부 교차검증으로 확인해야 합니다.
+
+확장 후보의 품질 해석과 한계
+- tags: 사전의 태그 수·투표 합계·최댓값과 log1p 후보를 만들었습니다. 투표 수는 게임 인기도와 얽힐 수 있고 분포가 치우칠 수 있습니다.
+- developers/publishers: 우선 목록 개수와 범주형 ID 후보입니다. 개발사별 평균 가격 같은 target encoding은 각 CV fold의 학습 자료에서만 계산하고, 학습 행 자체의 target 누출을 막도록 cross-fitting과 smoothing을 적용해야 합니다.
+- estimated_owners: 범위의 하한·상한·중간값을 만들었습니다. 원본이 구간 추정치이므로 정밀 판매량으로 해석하지 않아야 합니다.
+- positive/negative: 각각의 수와 전체 합계·긍정/부정 비율을 만들었습니다. num_reviews_total 및 pct_pos_total과 중복 정보가 있어 동시 투입 시 중복·공선성을 점검해야 합니다.
+- peak_ccu, recommendations, 소유자 수, 태그 투표 수, 플레이타임은 긴 꼬리가 예상되어 log1p 후보도 함께 만들었습니다.
+- metacritic_score/user_score: 결측률, 값의 척도, 0의 의미를 확인하고 결측 indicator와 함께 검증할 후보입니다.
+- 출시 후 경과 기간은 2024-05-31을 기준으로 계산했습니다. 출시 예정 게임은 음수이며, 날짜 결측은 결측으로 유지했습니다.
+원본 열의 dtype·결측률·0 비율(숫자로 변환되는 값 기준)·고유값 수와 파생 변수 통계는 expanded_feature_summary.csv에서 확인할 수 있습니다.
+
+향후 모델 실험 권장 입력 변수
+1. 기존 검증된 가격·리뷰·플랫폼·출시일·장르·카테고리 변수를 기준선으로 유지합니다.
+2. positive, negative, review_count_from_positive_negative, positive_review_ratio, negative_review_ratio를 추가 후보로 비교합니다. 기존 리뷰 수/비율과의 중복은 fold별 검증으로 판단합니다.
+3. tag_count, tag_support_total/top_support, genre_count, supported_language_count, full_audio_language_count, developer_count, publisher_count를 우선적인 저위험 파생 후보로 시험합니다.
+4. estimated_owners_min/max/midpoint, peak_ccu, recommendations, Metacritic 및 플레이타임 원값과 log1p 변환을 대조합니다. 0의 의미가 확인되지 않은 변수는 0 indicator/결측 indicator도 후보로 둡니다.
+5. 개발사·배급사 ID와 태그/장르 범주 인코딩은 각 CV fold 안에서 fit합니다. Target encoding은 fold 외부 target을 사용하지 않도록 cross-fit합니다.
+6. 상관 분석은 탐색용일 뿐 성능 향상을 입증하지 않습니다. 이번 단계에서는 새 모델을 학습하지 않았고 시험 점수를 측정하지 않았습니다.
+
+생성 파일
+C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\expanded_analysis_result.txt
+C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\expanded_feature_summary.csv
+C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\expanded_feature_correlations.csv

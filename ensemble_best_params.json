@@ -1,0 +1,64 @@
+{
+  "selection_metric": "training-only 5-fold mean R2",
+  "selected_rf_weight_percent": 50,
+  "selected_delta_et_weight_percent": 50,
+  "selected_model": "RF 50% + 변화량 ExtraTrees 50%",
+  "component_parameters": {
+    "random_forest": {
+      "n_estimators": 80,
+      "max_depth": 18,
+      "min_samples_split": 2,
+      "min_samples_leaf": 1,
+      "max_features": 0.7,
+      "random_state": 42,
+      "n_jobs": 1
+    },
+    "delta_extra_trees": {
+      "n_estimators": 80,
+      "max_depth": 18,
+      "min_samples_split": 2,
+      "min_samples_leaf": 3,
+      "max_features": 0.8,
+      "random_state": 42,
+      "n_jobs": 1
+    }
+  },
+  "selected_cross_validation_metrics": {
+    "r2": {
+      "mean": 0.8122800758303963,
+      "std": 0.0547941031816718
+    },
+    "mae": {
+      "mean": 1.6109111640426559,
+      "std": 0.0648474236833937
+    },
+    "rmse": {
+      "mean": 5.5999974789310665,
+      "std": 0.5743937046707276
+    },
+    "changed_mae": {
+      "mean": 5.215014202281751,
+      "std": 0.12083065665380983
+    },
+    "unchanged_mae": {
+      "mean": 0.7017940799437291,
+      "std": 0.03936201884762369
+    }
+  },
+  "component_oof_error_correlation": 0.826283140327377,
+  "r2_goal": 0.8,
+  "r2_goal_reached_in_cross_validation": true,
+  "weight_selection_uses_reported_cross_validation_folds": true,
+  "reported_score_may_be_optimistically_biased": true,
+  "split": {
+    "train_rows": 50732,
+    "holdout_rows": 12683,
+    "random_state": 42,
+    "appid_split_matches_reference": true,
+    "train_appid_sha256_matches_reference": true,
+    "holdout_appid_sha256_matches_reference": true,
+    "holdout_used_for_model_selection_or_evaluation": false
+  },
+  "validation_predictions_reused_for_all_weights": true,
+  "final_model_saved": false
+}

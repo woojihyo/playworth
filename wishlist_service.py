@@ -22,7 +22,9 @@ class WishlistItem:
     game_name: str
     base_price: Decimal
     predicted_price: Decimal
-    test_r2: float
+    cv_r2: float
+    holdout_r2: float
+    model_name: str
     target_unit: str
     target_period: str
 
@@ -132,7 +134,9 @@ class WishlistService:
                 game_name=game.name,
                 base_price=base_price,
                 predicted_price=predicted_price,
-                test_r2=prediction.test_r2,
+                cv_r2=prediction.cv_r2,
+                holdout_r2=prediction.holdout_r2,
+                model_name=prediction.model_name,
                 target_unit=prediction.target_unit,
                 target_period=prediction.target_period,
             )

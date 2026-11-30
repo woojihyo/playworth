@@ -1,0 +1,79 @@
+PlayWorth 최종 앙상블 학습 및 검증 결과
+============================================================================
+
+고정된 CV 설정
+RF 50% + 변화량 ExtraTrees 50%
+RandomForest 설정: {'n_estimators': 80, 'max_depth': 18, 'min_samples_split': 2, 'min_samples_leaf': 1, 'max_features': 0.7, 'random_state': 42, 'n_jobs': 1}
+변화량 ExtraTrees 설정: {'n_estimators': 80, 'max_depth': 18, 'min_samples_split': 2, 'min_samples_leaf': 3, 'max_features': 0.8, 'random_state': 42, 'n_jobs': 1}
+CV R²: 0.812280075830 ± 0.054794103182
+CV 결과는 기존 학습 데이터 내부 5-fold 결과입니다. 가중치를 선택한 CV 점수이므로 낙관적 편향이 있을 수 있습니다.
+
+데이터 분할 검증
+학습 행: 50,732
+holdout 행: 12,683
+random_state: 42
+AppID 분할 일치: True
+학습 AppID 체크섬 일치: True
+holdout AppID 체크섬 일치: True
+학습 AppID SHA-256: ea240dd0c3089ac87deb67b89f6cfadc63db92327dac3ccdf5926708bf6634c8
+holdout AppID SHA-256: 95ee9ec12fd04af4531a3014d177f2959a1fc47cfc8cf6e9d0de9c7e1685f213
+기존 holdout은 과거 실험에서 이미 평가된 자료로, 새로운 독립 시험 데이터가 아닙니다. 이번에는 요청된 최종 후보 평가에 사용했으며, 결과를 보고 가중치나 하이퍼파라미터를 조정하지 않았습니다.
+
+최종 holdout 평가 (실제 가격 단위)
+[50:50 앙상블]
+r2: 0.751233
+mae: 1.651856
+rmse: 6.223501
+changed_mae: 5.217942
+unchanged_mae: 0.723391
+가격 변경 게임: 2,620, 가격 유지 게임: 10,063
+[기존 RandomForest]
+r2: 0.723513
+mae: 1.709650
+rmse: 6.561089
+changed_mae: 5.093839
+unchanged_mae: 0.828544
+가격 변경 게임: 2,620, 가격 유지 게임: 10,063
+[Persistence Baseline]
+r2: 0.571139
+mae: 1.411032
+rmse: 8.171405
+changed_mae: 6.830580
+unchanged_mae: 0.000000
+가격 변경 게임: 2,620, 가격 유지 게임: 10,063
+
+CV와 holdout 지표 구분
+CV 평균 R²: 0.812280075830
+holdout R² (앙상블): 0.751233158693
+holdout 결과는 과거에 사용된 holdout 성능의 재평가이며 새로운 독립 시험 성능으로 해석하지 않습니다.
+
+joblib 저장·재로딩 검증
+저장 경로: C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\models\price_ensemble_model.joblib
+재로딩 후 예측 일치: True
+저장 전후 최대 절대 예측 차이: 0
+모델 파일 크기: 16,611,914 bytes
+학습 시간: 156.62초
+holdout 예측 시간: 17.92초
+joblib 저장 시간: 2.71초
+joblib 재로딩·검증 시간: 15.25초
+총 실행 시간: 195.15초
+
+모델 입력 및 기존 서비스 호환성
+앙상블 원본 입력 열 수: 28
+앙상블 추가 요구 열: tags, developers, publishers, estimated_owners, peak_ccu, positive, negative, recommendations, metacritic_score, average_playtime_forever, median_playtime_forever, average_playtime_2weeks, median_playtime_2weeks, full_audio_languages, user_score
+현재 서비스가 공급하는 원본 입력: price_2024, release_date, required_age, dlc_count, achievements, windows, mac, linux, genres, categories, supported_languages, pct_pos_total, num_reviews_total
+서비스 적용 시 필요한 수정 사항:
+- PriceService의 데이터 usecols에 추가 입력 열을 포함합니다.
+- Game.raw_features에 추가 입력 열을 보관하고 예측 DataFrame에 전달합니다.
+- 서비스의 모델 경로·메타데이터 입력 계약을 앙상블 버전에 맞춥니다.
+- 앱 입력·검색 데이터에 필요한 열이 없을 때 안내하는 처리를 추가합니다.
+
+이번 단계에서는 기존 서비스에 앙상블을 연결하지 않았고, 기존 price_model.joblib도 변경하지 않았습니다.
+
+CV 목표 R² 0.80: 달성
+holdout R² 0.80: 미달성
+
+생성 파일
+C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\final_ensemble_result.txt
+C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\final_ensemble_metrics.json
+C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\models\price_ensemble_model.joblib

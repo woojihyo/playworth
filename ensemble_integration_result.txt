@@ -1,0 +1,60 @@
+PlayWorth 앙상블 서비스 통합 결과
+================================
+
+수정한 파일
+----------
+- app.py
+- price_service.py
+- wishlist_service.py
+- tests/test_playworth.py
+- tests/test_value_service.py
+- tests/test_wishlist_service.py
+- ensemble_integration_result.txt
+
+주요 수정 사항
+--------------
+- PriceService가 models/price_ensemble_model.joblib과
+  final_ensemble_metrics.json을 기본 모델 및 성능 정보로 사용합니다.
+- 사용자 정의 EnsemblePriceModel을 joblib 로드 전에 import하고, 모델 형식,
+  모델 입력 열, 앙상블 비중, 하이퍼파라미터가 성능 정보와 일치하는지 검사합니다.
+- 모델 로드에 실패하거나 모델 형식이 다르면 명확한 오류를 발생시킵니다.
+  기존 RandomForest 모델로 자동 전환하지 않습니다.
+- 2024년 5월 CSV에서 검색에 필요한 열과 예측 입력 28개 열을 읽습니다.
+  appid와 name은 검색 및 식별에만 사용하며 모델 입력 DataFrame에서 제외합니다.
+- Game.raw_features에 필수 입력값을 보관하고 예측 시 REQUIRED_INPUT_COLUMNS와
+  일치하는 열 순서로 모델에 전달합니다. 필수 열이 누락되면 오류를 표시합니다.
+- 예측 결과는 JSON 메트릭에서 5-fold CV R²와 기존 holdout R²를 별도로 가져옵니다.
+  구식 메타데이터 참조를 제거하여 초기화와 예측이 모두 동작하도록 했습니다.
+- 가격 예측, 가성비 분석, 위시리스트가 같은 PriceService 결과를 사용합니다.
+  메뉴와 기존 기능 흐름을 유지하면서 앙상블 성능 및 holdout 한계 안내를 표시합니다.
+
+입력 변수 검증
+--------------
+- REQUIRED_INPUT_COLUMNS와 일치하는 28개 입력이 검색 결과의 raw_features에
+  저장되는 것을 테스트했습니다.
+- 실제 저장 앙상블 모델로 해당 게임의 예측을 실행했습니다.
+- appid, name 및 2025년 정보는 모델 입력에 포함하지 않습니다.
+- 필수 입력값 또는 CSV 필수 열이 없을 때 한국어 오류를 확인했습니다.
+
+실제 수행한 테스트
+------------------
+- 실행 명령: .venv\Scripts\python.exe -m unittest discover -s tests -v
+- 결과: 25개 테스트 통과 (OK)
+- 실제 앙상블 모델 로드, Portal 2 검색 및 가격 예측 확인
+- 잘못된 메뉴/게임 번호 입력 재시도 및 프로그램 종료 확인
+- 가성비 분석, 플레이타임 검증, 게임 비교 정렬 확인
+- 위시리스트 추가/삭제/중복 방지/빈 목록/예산/구매 조합 확인
+- 모델 파일 누락, 손상된 joblib, 잘못된 모델 형식, 데이터 파일 누락,
+  필수 CSV 열 및 예측 입력 누락 오류 확인
+- Python 구문 컴파일 확인: 통과
+
+제한 사항 및 주의
+----------------
+- 성능 값은 final_ensemble_metrics.json에서 읽었습니다.
+  CV R²는 0.812280, 기존 holdout R²는 0.751233입니다.
+- 기존 holdout은 과거 실험에서 이미 사용되었으므로 새로운 독립 시험 데이터가
+  아닙니다. 이번 통합 작업에서 재평가하거나 모델을 튜닝하지 않았습니다.
+- 가격의 통화 및 정의는 확인되지 않았습니다. 실시간 Steam 가격이나 실제 할인
+  일정 예측이 아닙니다.
+- 모델을 재학습하지 않았으며, 기존 price_model.joblib, 원본 CSV 및 기존
+  실험 결과 파일은 수정하지 않았습니다.

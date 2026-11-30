@@ -22,7 +22,9 @@ def make_prediction(name, predicted_price):
         game_name=name,
         base_price=0.0,
         predicted_price=predicted_price,
-        test_r2=0.7235129358976777,
+        cv_r2=0.8122800758303963,
+        holdout_r2=0.7512331586928779,
+        model_name="RandomForest + 가격 변화량 ExtraTrees (50:50 앙상블)",
         target_unit="원본 CSV의 price 단위; 통화/정의는 확인되지 않음",
         target_period="2025-03 dataset snapshot",
     )

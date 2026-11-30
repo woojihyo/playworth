@@ -83,11 +83,25 @@ def _print_prediction(
     output_fn(f"예상 가격 변화율: {prediction.price_change_percent:+.2f}%")
     output_fn(f"예상 가격 변화 방향: {direction}")
     output_fn(f"가격 단위: {prediction.target_unit}")
-    output_fn(f"최종 시험 R²: {prediction.test_r2}")
+    _print_model_validation(prediction, output_fn)
     output_fn(
         "안내: 이 결과는 2024년 5월 정보를 바탕으로 한 2025년 3월 "
         "데이터 스냅샷 예측입니다. 실제 할인 시점이나 실시간 Steam 가격을 "
         "예측하는 기능은 아닙니다."
+    )
+
+
+def _print_model_validation(
+    prediction: PricePrediction,
+    output_fn: Callable[[str], None],
+) -> None:
+    """교차검증과 기존 holdout 성능을 구분해 안내합니다."""
+    output_fn(f"모델: {prediction.model_name}")
+    output_fn(f"5-fold 교차검증 평균 R²: {prediction.cv_r2:.6f}")
+    output_fn(f"기존 holdout R²: {prediction.holdout_r2:.6f}")
+    output_fn(
+        "안내: 기존 holdout은 과거 평가에 이미 사용되었으므로 "
+        "새로운 독립 시험 데이터가 아닙니다."
     )
 
 
@@ -133,7 +147,7 @@ def _print_value_results(
         output_fn(f"시간당 예상 절약 금액: {analysis.hourly_savings:+.3f}")
         output_fn(f"전체 예상 절약 금액: {analysis.total_savings:+.2f}")
         output_fn(f"가격 단위: {prediction.target_unit}")
-        output_fn(f"최종 시험 R²: {prediction.test_r2}")
+        _print_model_validation(prediction, output_fn)
 
     best_value = sorted_analyses[0]
     output_fn(
@@ -310,10 +324,16 @@ def _print_wishlist_summary(
 
     if items:
         output_fn(f"가격 단위: {items[0].target_unit}")
-        output_fn(f"최종 시험 R²: {items[0].test_r2}")
+        output_fn(f"모델: {items[0].model_name}")
+        output_fn(f"5-fold 교차검증 평균 R²: {items[0].cv_r2:.6f}")
+        output_fn(f"기존 holdout R²: {items[0].holdout_r2:.6f}")
+        output_fn(
+            "안내: 기존 holdout은 과거 평가에 이미 사용되었으므로 "
+            "새로운 독립 시험 데이터가 아닙니다."
+        )
     else:
         output_fn("가격 단위: 원본 CSV의 price 단위 (통화 미확인)")
-        output_fn("최종 시험 R²: 등록된 게임이 없어 예측값이 없습니다.")
+        output_fn("모델 성능: 등록된 게임이 없어 이 결과에는 표시되지 않습니다.")
     output_fn(
         "안내: 추천은 모든 게임의 우선순위가 같다고 보고 구매 게임 수를 "
         "최대화한 뒤 총비용을 낮추는 기준입니다. 개인 선호도나 재미를 "

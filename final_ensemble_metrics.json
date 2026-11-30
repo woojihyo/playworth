@@ -1,0 +1,237 @@
+{
+  "selected_cv_metrics": {
+    "r2": {
+      "mean": 0.8122800758303963,
+      "std": 0.0547941031816718
+    },
+    "mae": {
+      "mean": 1.6109111640426559,
+      "std": 0.0648474236833937
+    },
+    "rmse": {
+      "mean": 5.5999974789310665,
+      "std": 0.5743937046707276
+    },
+    "changed_mae": {
+      "mean": 5.215014202281751,
+      "std": 0.12083065665380983
+    },
+    "unchanged_mae": {
+      "mean": 0.7017940799437291,
+      "std": 0.03936201884762369
+    }
+  },
+  "holdout_metrics": {
+    "ensemble": {
+      "r2": 0.7512331586928779,
+      "mae": 1.6518557877202555,
+      "rmse": 6.223501371731963,
+      "changed_mae": 5.217942113674747,
+      "unchanged_mae": 0.7233905016225941,
+      "changed_game_count": 2620,
+      "unchanged_game_count": 10063
+    },
+    "random_forest": {
+      "r2": 0.7235129358976777,
+      "mae": 1.709650433999564,
+      "rmse": 6.561089351420748,
+      "changed_mae": 5.093838762988807,
+      "unchanged_mae": 0.8285440619483052,
+      "changed_game_count": 2620,
+      "unchanged_game_count": 10063
+    },
+    "delta_extra_trees": {
+      "r2": 0.7325275343051836,
+      "mae": 1.6507690491693507,
+      "rmse": 6.45324397123317,
+      "changed_mae": 5.420355518324952,
+      "unchanged_mae": 0.6693205199844482,
+      "changed_game_count": 2620,
+      "unchanged_game_count": 10063
+    },
+    "persistence_baseline": {
+      "r2": 0.5711391769705232,
+      "mae": 1.4110320901994797,
+      "rmse": 8.171404907149538,
+      "changed_mae": 6.8305801526717564,
+      "unchanged_mae": 0.0,
+      "changed_game_count": 2620,
+      "unchanged_game_count": 10063
+    }
+  },
+  "cv_and_holdout_are_reported_separately": true,
+  "holdout_is_new_independent_test_data": false,
+  "holdout_used_for_final_candidate_evaluation": true,
+  "holdout_used_to_adjust_parameters_or_weights": false,
+  "split": {
+    "may_rows": 83646,
+    "march_rows": 89618,
+    "joined_rows": 74736,
+    "candidate_rows": 63415,
+    "train_rows": 50732,
+    "holdout_rows": 12683,
+    "appid_split_matches": true,
+    "train_appid_sha256": "ea240dd0c3089ac87deb67b89f6cfadc63db92327dac3ccdf5926708bf6634c8",
+    "holdout_appid_sha256": "95ee9ec12fd04af4531a3014d177f2959a1fc47cfc8cf6e9d0de9c7e1685f213",
+    "duplicate_appids": {
+      "may": 0,
+      "march": 0
+    },
+    "random_state": 42,
+    "train_appid_sha256_matches_reference": true,
+    "holdout_appid_sha256_matches_reference": true
+  },
+  "model": {
+    "path": "C:\\Users\\user\\OneDrive - 고려대학교\\바탕 화면\\playworth\\models\\price_ensemble_model.joblib",
+    "size_bytes": 16611914,
+    "random_forest_weight": 0.5,
+    "delta_extra_trees_weight": 0.5,
+    "random_forest_parameters": {
+      "n_estimators": 80,
+      "max_depth": 18,
+      "min_samples_split": 2,
+      "min_samples_leaf": 1,
+      "max_features": 0.7,
+      "random_state": 42,
+      "n_jobs": 1
+    },
+    "delta_extra_trees_parameters": {
+      "n_estimators": 80,
+      "max_depth": 18,
+      "min_samples_split": 2,
+      "min_samples_leaf": 3,
+      "max_features": 0.8,
+      "random_state": 42,
+      "n_jobs": 1
+    },
+    "required_input_columns": [
+      "price_2024",
+      "release_date",
+      "required_age",
+      "dlc_count",
+      "achievements",
+      "windows",
+      "mac",
+      "linux",
+      "genres",
+      "categories",
+      "supported_languages",
+      "pct_pos_total",
+      "num_reviews_total",
+      "tags",
+      "developers",
+      "publishers",
+      "estimated_owners",
+      "peak_ccu",
+      "positive",
+      "negative",
+      "recommendations",
+      "metacritic_score",
+      "average_playtime_forever",
+      "median_playtime_forever",
+      "average_playtime_2weeks",
+      "median_playtime_2weeks",
+      "full_audio_languages",
+      "user_score"
+    ],
+    "saved_model_predictions_match": true,
+    "max_saved_prediction_difference": 0.0,
+    "final_service_integration_performed": false
+  },
+  "service_compatibility": {
+    "current_service_data_columns": [
+      "appid",
+      "name",
+      "price",
+      "release_date",
+      "required_age",
+      "dlc_count",
+      "achievements",
+      "windows",
+      "mac",
+      "linux",
+      "genres",
+      "categories",
+      "supported_languages",
+      "pct_pos_total",
+      "num_reviews_total"
+    ],
+    "current_service_model_input_columns": [
+      "price_2024",
+      "release_date",
+      "required_age",
+      "dlc_count",
+      "achievements",
+      "windows",
+      "mac",
+      "linux",
+      "genres",
+      "categories",
+      "supported_languages",
+      "pct_pos_total",
+      "num_reviews_total"
+    ],
+    "ensemble_required_input_columns": [
+      "price_2024",
+      "release_date",
+      "required_age",
+      "dlc_count",
+      "achievements",
+      "windows",
+      "mac",
+      "linux",
+      "genres",
+      "categories",
+      "supported_languages",
+      "pct_pos_total",
+      "num_reviews_total",
+      "tags",
+      "developers",
+      "publishers",
+      "estimated_owners",
+      "peak_ccu",
+      "positive",
+      "negative",
+      "recommendations",
+      "metacritic_score",
+      "average_playtime_forever",
+      "median_playtime_forever",
+      "average_playtime_2weeks",
+      "median_playtime_2weeks",
+      "full_audio_languages",
+      "user_score"
+    ],
+    "additional_columns_required_by_ensemble": [
+      "tags",
+      "developers",
+      "publishers",
+      "estimated_owners",
+      "peak_ccu",
+      "positive",
+      "negative",
+      "recommendations",
+      "metacritic_score",
+      "average_playtime_forever",
+      "median_playtime_forever",
+      "average_playtime_2weeks",
+      "median_playtime_2weeks",
+      "full_audio_languages",
+      "user_score"
+    ],
+    "integration_changes_needed": [
+      "PriceService의 데이터 usecols에 추가 입력 열을 포함합니다.",
+      "Game.raw_features에 추가 입력 열을 보관하고 예측 DataFrame에 전달합니다.",
+      "서비스의 모델 경로·메타데이터 입력 계약을 앙상블 버전에 맞춥니다.",
+      "앱 입력·검색 데이터에 필요한 열이 없을 때 안내하는 처리를 추가합니다."
+    ]
+  },
+  "runtime_seconds": {
+    "fit_seconds": 156.62339570000768,
+    "prediction_seconds": 17.92441470013,
+    "save_seconds": 2.711525000166148,
+    "reload_verify_seconds": 15.248163499869406,
+    "total_seconds": 195.15026710019447
+  },
+  "model_file_size_bytes": 16611914,
+  "final_model_saved": true
+}

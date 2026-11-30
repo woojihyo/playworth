@@ -1,0 +1,166 @@
+PlayWorth 확장 특성 모델 비교 결과
+============================================================================
+
+데이터·분할·누출 방지
+2024년 5월 원본 행: 83,646
+2025년 파일에서 AppID와 목표 price만 읽은 행: 89,618
+AppID 일대일 inner join: 74,736
+기존 가격 필터 적용 후보: 63,415
+학습 행: 50,732
+기존 holdout 행(평가·선택에 미사용): 12,683
+AppID 기준 기존 split과 순서까지 일치: True
+학습 AppID SHA-256: ea240dd0c3089ac87deb67b89f6cfadc63db92327dac3ccdf5926708bf6634c8
+holdout AppID SHA-256: 95ee9ec12fd04af4531a3014d177f2959a1fc47cfc8cf6e9d0de9c7e1685f213
+AppID 자료형: 2024년 int64, 2025년 int64
+누락 AppID: {'may_2024': 0, 'march_2025': 0}
+중복 AppID: {'may_2024': 0, 'march_2025': 0}
+학습 목표 2025년 가격 0행: 267
+기존 holdout은 과거 평가에 이미 사용되었으므로 새로운 독립 시험 데이터가 아닙니다. 이번 실험은 holdout의 가격·성능을 열람하지 않고 모델 비교, 선택, 성능 보고에 사용하지 않았습니다.
+입력은 2024년 5월의 가격·게임 정보만 사용합니다. 2025년 price는 목표값, price_change = price_2025 - price_2024는 변화량 모델의 학습 목표로만 사용합니다.
+appid와 name, price_2025, price_change, target_delta가 입력에 없는지 코드에서 검증했습니다.
+모든 비교는 학습 데이터 내부의 KFold(n_splits=5, shuffle=True, random_state=42)를 사용했습니다.
+학습형 범주 인코더와 결측값 대체기는 각 fold의 학습 데이터에서만 fit했습니다.
+모든 회귀 모델의 최종 가격 예측은 0 이상으로 제한했습니다.
+실제 가격 단위로 R², MAE, RMSE 및 변경/유지 MAE를 계산했습니다.
+
+모델 설정
+- Persistence Baseline: 각 게임의 2024년 가격을 그대로 예측합니다.
+- 기존 RF + 기존 입력: {'n_estimators': 80, 'max_depth': 18, 'min_samples_split': 2, 'min_samples_leaf': 1, 'max_features': 0.7, 'random_state': 42, 'n_jobs': 1}
+- 확장 입력 모델 설정: {'확장 RandomForest': {'n_estimators': 60, 'max_depth': 18, 'min_samples_split': 2, 'min_samples_leaf': 2, 'max_features': 0.7, 'random_state': 42, 'n_jobs': 1}, '확장 ExtraTrees': {'n_estimators': 80, 'max_depth': 18, 'min_samples_split': 2, 'min_samples_leaf': 2, 'max_features': 0.8, 'random_state': 42, 'n_jobs': 1}, '확장 HistGradientBoosting': {'max_iter': 100, 'learning_rate': 0.08, 'max_leaf_nodes': 31, 'min_samples_leaf': 30, 'l2_regularization': 0.2, 'random_state': 42}, '가격 변화량 ExtraTrees': {'n_estimators': 80, 'max_depth': 18, 'min_samples_split': 2, 'min_samples_leaf': 3, 'max_features': 0.8, 'random_state': 42, 'n_jobs': 1}, '변화 분류 + 변화량 회귀': {'classifier': {'n_estimators': 60, 'max_depth': 12, 'min_samples_split': 2, 'min_samples_leaf': 10, 'random_state': 42, 'n_jobs': 1}, 'regressor': {'n_estimators': 60, 'max_depth': 18, 'min_samples_split': 2, 'min_samples_leaf': 3, 'max_features': 0.8, 'random_state': 42, 'n_jobs': 1}}}
+- 모든 모델에서 n_jobs=1을 사용해 중첩 병렬 처리를 방지했습니다.
+- 대규모 하이퍼파라미터 탐색은 수행하지 않았습니다.
+
+Fold별 결과
+
+[Persistence Baseline]
+fold 1: R²=0.769214, MAE=1.470989, RMSE=8.826448, 변경 MAE=7.138274, 유지 MAE=0.000000, precision=N/A, recall=N/A, F1=N/A
+fold 2: R²=0.729473, MAE=1.416898, RMSE=8.382978, 변경 MAE=7.047676, 유지 MAE=0.000000, precision=N/A, recall=N/A, F1=N/A
+fold 3: R²=0.338679, MAE=1.408332, RMSE=8.997724, 변경 MAE=7.077236, 유지 MAE=0.000000, precision=N/A, recall=N/A, F1=N/A
+fold 4: R²=0.570335, MAE=1.258376, RMSE=6.882754, 변경 MAE=6.396533, 유지 MAE=0.000000, precision=N/A, recall=N/A, F1=N/A
+fold 5: R²=0.448458, MAE=1.445772, RMSE=8.452516, 변경 MAE=7.086377, 유지 MAE=0.000000, precision=N/A, recall=N/A, F1=N/A
+
+[기존 RF + 기존 입력]
+fold 1: R²=0.853549, MAE=1.758319, RMSE=7.031156, 변경 MAE=5.226368, 유지 MAE=0.858158, precision=N/A, recall=N/A, F1=N/A
+fold 2: R²=0.850878, MAE=1.701194, RMSE=6.223913, 변경 MAE=5.068780, 유지 MAE=0.853793, precision=N/A, recall=N/A, F1=N/A
+fold 3: R²=0.750664, MAE=1.620602, RMSE=5.524830, 변경 MAE=4.953437, 유지 MAE=0.792622, precision=N/A, recall=N/A, F1=N/A
+fold 4: R²=0.783706, MAE=1.587941, RMSE=4.883362, 변경 MAE=4.965131, 유지 MAE=0.760841, precision=N/A, recall=N/A, F1=N/A
+fold 5: R²=0.757512, MAE=1.707068, RMSE=5.604559, 변경 MAE=5.243188, 유지 MAE=0.800707, precision=N/A, recall=N/A, F1=N/A
+
+[확장 RandomForest]
+fold 1: R²=0.596958, MAE=1.806334, RMSE=11.664242, 변경 MAE=5.222901, 유지 MAE=0.919536, precision=N/A, recall=N/A, F1=N/A
+fold 2: R²=0.769257, MAE=1.730270, RMSE=7.742067, 변경 MAE=5.242449, 유지 MAE=0.846485, precision=N/A, recall=N/A, F1=N/A
+fold 3: R²=0.756011, MAE=1.617622, RMSE=5.465275, 변경 MAE=5.106891, 유지 MAE=0.750779, precision=N/A, recall=N/A, F1=N/A
+fold 4: R²=0.784603, MAE=1.550266, RMSE=4.873224, 변경 MAE=4.934477, 유지 MAE=0.721445, precision=N/A, recall=N/A, F1=N/A
+fold 5: R²=0.760436, MAE=1.680665, RMSE=5.570673, 변경 MAE=5.265709, 유지 MAE=0.761765, precision=N/A, recall=N/A, F1=N/A
+
+[확장 ExtraTrees]
+fold 1: R²=0.631745, MAE=1.822995, RMSE=11.149500, 변경 MAE=5.225006, 유지 MAE=0.939975, precision=N/A, recall=N/A, F1=N/A
+fold 2: R²=0.836750, MAE=1.696822, RMSE=6.512073, 변경 MAE=5.233853, 유지 MAE=0.806784, precision=N/A, recall=N/A, F1=N/A
+fold 3: R²=0.780446, MAE=1.552188, RMSE=5.184381, 변경 MAE=4.964944, 유지 MAE=0.704353, precision=N/A, recall=N/A, F1=N/A
+fold 4: R²=0.767842, MAE=1.563906, RMSE=5.059281, 변경 MAE=5.031764, 유지 MAE=0.714600, precision=N/A, recall=N/A, F1=N/A
+fold 5: R²=0.772780, MAE=1.631189, RMSE=5.425251, 변경 MAE=5.159072, 유지 MAE=0.726940, precision=N/A, recall=N/A, F1=N/A
+
+[확장 HistGradientBoosting]
+fold 1: R²=0.524102, MAE=2.014039, RMSE=12.674704, 변경 MAE=5.545060, 유지 MAE=1.097534, precision=N/A, recall=N/A, F1=N/A
+fold 2: R²=0.580943, MAE=1.999661, RMSE=10.433488, 변경 MAE=5.847633, 유지 MAE=1.031379, precision=N/A, recall=N/A, F1=N/A
+fold 3: R²=0.702230, MAE=1.960724, RMSE=6.037639, 변경 MAE=5.599371, 유지 MAE=1.056771, precision=N/A, recall=N/A, F1=N/A
+fold 4: R²=0.689505, MAE=1.957280, RMSE=5.850926, 변경 MAE=5.518943, 유지 MAE=1.085000, precision=N/A, recall=N/A, F1=N/A
+fold 5: R²=0.654218, MAE=1.895377, RMSE=6.692646, 변경 MAE=5.569993, 유지 MAE=0.953518, precision=N/A, recall=N/A, F1=N/A
+
+[가격 변화량 ExtraTrees]
+fold 1: R²=0.895343, MAE=1.648191, RMSE=5.943823, 변경 MAE=5.523264, 유지 MAE=0.642384, precision=N/A, recall=N/A, F1=N/A
+fold 2: R²=0.818184, MAE=1.693702, RMSE=6.872400, 변경 MAE=5.575575, 유지 MAE=0.716889, precision=N/A, recall=N/A, F1=N/A
+fold 3: R²=0.742224, MAE=1.546914, RMSE=5.617561, 변경 MAE=5.330724, 유지 MAE=0.606898, precision=N/A, recall=N/A, F1=N/A
+fold 4: R²=0.749233, MAE=1.536802, RMSE=5.258144, 변경 MAE=5.247916, 유지 MAE=0.627921, precision=N/A, recall=N/A, F1=N/A
+fold 5: R²=0.763751, MAE=1.605106, RMSE=5.531991, 변경 MAE=5.429979, 유지 MAE=0.624734, precision=N/A, recall=N/A, F1=N/A
+
+[변화 분류 + 변화량 회귀]
+fold 1: R²=0.796926, MAE=1.427651, RMSE=8.279569, 변경 MAE=6.666115, 유지 MAE=0.067965, precision=0.827160, recall=0.064084, F1=0.118953
+fold 2: R²=0.768616, MAE=1.360162, RMSE=7.752818, 변경 MAE=6.555764, 유지 MAE=0.052769, precision=0.851613, recall=0.064706, F1=0.120273
+fold 3: R²=0.397525, MAE=1.380979, RMSE=8.588079, 변경 MAE=6.876916, 유지 MAE=0.015617, precision=0.808511, recall=0.056464, F1=0.105556
+fold 4: R²=0.604666, MAE=1.233765, RMSE=6.602059, 변경 MAE=6.259630, 유지 MAE=0.002890, precision=0.909091, recall=0.040080, F1=0.076775
+fold 5: R²=0.511141, MAE=1.403847, RMSE=7.957717, 변경 MAE=6.750771, 유지 MAE=0.033350, precision=0.810811, recall=0.057971, F1=0.108206
+
+5-fold 평균 ± 표본 표준편차
+- Persistence Baseline: R² 0.571232 ± 0.182615; MAE 1.400073 ± 0.082986; RMSE 8.308484 ± 0.837010; 변경 MAE 6.949219 ± 0.310684; 유지 MAE 0.000000 ± 0.000000
+  CV 평균 R² 0.80 이상: 미달성
+- 기존 RF + 기존 입력: R² 0.799262 ± 0.049895; MAE 1.675025 ± 0.069273; RMSE 5.853564 ± 0.811671; 변경 MAE 5.091381 ± 0.138515; 유지 MAE 0.813224 ± 0.041803
+  CV 평균 R² 0.80 이상: 미달성
+- 확장 RandomForest: R² 0.733453 ± 0.077082; MAE 1.677031 ± 0.098952; RMSE 7.063096 ± 2.793181; 변경 MAE 5.154485 ± 0.137348; 유지 MAE 0.800002 ± 0.081402
+  CV 평균 R² 0.80 이상: 미달성
+- 확장 ExtraTrees: R² 0.757913 ± 0.075764; MAE 1.653420 ± 0.111124; RMSE 6.666097 ± 2.571073; 변경 MAE 5.122928 ± 0.119687; 유지 MAE 0.778530 ± 0.098886
+  CV 평균 R² 0.80 이상: 미달성
+- 확장 HistGradientBoosting: R² 0.630200 ± 0.075771; MAE 1.965416 ± 0.046180; RMSE 8.337881 ± 3.057060; 변경 MAE 5.616200 ± 0.132758; 유지 MAE 1.044840 ± 0.057124
+  CV 평균 R² 0.80 이상: 미달성
+- 가격 변화량 ExtraTrees: R² 0.793747 ± 0.064138; MAE 1.606143 ± 0.066618; RMSE 5.844784 ± 0.624384; 변경 MAE 5.421492 ± 0.134665; 유지 MAE 0.643765 ± 0.042783
+  CV 평균 R² 0.80 이상: 미달성
+- 변화 분류 + 변화량 회귀: R² 0.615775 ± 0.169471; MAE 1.361281 ± 0.075608; RMSE 7.836048 ± 0.759395; 변경 MAE 6.621839 ± 0.234099; 유지 MAE 0.034518 ± 0.026508
+  변화 분류 precision 0.841437 ± 0.041553; recall 0.056661 ± 0.009956; F1 0.105952 ± 0.017540
+  CV 평균 R² 0.80 이상: 미달성
+
+결론
+CV 평균 R²가 가장 높은 설정: 기존 RF + 기존 입력 (0.799262)
+CV 평균 R² 0.80 목표: 미달성
+이 목표 달성 여부는 학습 데이터 내부 CV 결과만을 의미합니다. 새로운 독립 시험 성능을 의미하지 않습니다.
+수치 비교만으로 모델 성능 향상을 보장할 수 없습니다. 특히 같은 게임을 시간에 따라 나눈 자료이므로 새로운 시점의 일반화 성능은 별도 시계열·독립 데이터로 확인해야 합니다.
+
+fold별로 학습 fold에서 선택된 범주 수
+[
+  {
+    "fold": 1,
+    "major_tags": 40,
+    "genres": 27,
+    "categories": 37,
+    "frequent_developers": 73,
+    "frequent_publishers": 163,
+    "numeric_features_before_missing_indicators": 67,
+    "expanded_matrix_columns": 360
+  },
+  {
+    "fold": 2,
+    "major_tags": 40,
+    "genres": 27,
+    "categories": 37,
+    "frequent_developers": 68,
+    "frequent_publishers": 160,
+    "numeric_features_before_missing_indicators": 67,
+    "expanded_matrix_columns": 360
+  },
+  {
+    "fold": 3,
+    "major_tags": 40,
+    "genres": 27,
+    "categories": 37,
+    "frequent_developers": 77,
+    "frequent_publishers": 163,
+    "numeric_features_before_missing_indicators": 67,
+    "expanded_matrix_columns": 360
+  },
+  {
+    "fold": 4,
+    "major_tags": 40,
+    "genres": 27,
+    "categories": 37,
+    "frequent_developers": 75,
+    "frequent_publishers": 163,
+    "numeric_features_before_missing_indicators": 67,
+    "expanded_matrix_columns": 360
+  },
+  {
+    "fold": 5,
+    "major_tags": 40,
+    "genres": 27,
+    "categories": 37,
+    "frequent_developers": 70,
+    "frequent_publishers": 159,
+    "numeric_features_before_missing_indicators": 67,
+    "expanded_matrix_columns": 360
+  }
+]
+
+총 실행 시간: 1059.7초
+
+생성 결과
+C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\expanded_training_result.txt
+C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\expanded_model_comparison.csv
+C:\Users\user\OneDrive - 고려대학교\바탕 화면\playworth\expanded_best_params.json

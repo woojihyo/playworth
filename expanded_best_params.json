@@ -1,0 +1,58 @@
+{
+  "selection_metric": "training-only 5-fold mean R2",
+  "selected_model": "기존 RF + 기존 입력",
+  "selected_parameters": {
+    "max_depth": 18,
+    "max_features": 0.7,
+    "min_samples_leaf": 1,
+    "min_samples_split": 2,
+    "n_estimators": 80,
+    "n_jobs": 1,
+    "random_state": 42
+  },
+  "cross_validation_metrics": {
+    "r2": {
+      "mean": 0.7992620652261755,
+      "std": 0.0498951865620528
+    },
+    "mae": {
+      "mean": 1.6750247209662645,
+      "std": 0.06927266633928492
+    },
+    "rmse": {
+      "mean": 5.853563932411522,
+      "std": 0.811671364978092
+    },
+    "changed_mae": {
+      "mean": 5.091380812673217,
+      "std": 0.1385147177963739
+    },
+    "unchanged_mae": {
+      "mean": 0.8132242810895585,
+      "std": 0.041803446186859085
+    },
+    "precision": {
+      "mean": null,
+      "std": null
+    },
+    "recall": {
+      "mean": null,
+      "std": null
+    },
+    "f1": {
+      "mean": null,
+      "std": null
+    }
+  },
+  "r2_goal": 0.8,
+  "r2_goal_reached_in_cross_validation": false,
+  "split": {
+    "train_rows": 50732,
+    "holdout_rows": 12683,
+    "random_state": 42,
+    "appid_split_matches_reference": true,
+    "holdout_used_for_model_selection_or_evaluation": false
+  },
+  "all_regression_predictions_clipped_at_zero": true,
+  "final_model_saved": false
+}
