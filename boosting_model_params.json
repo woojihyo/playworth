@@ -1,0 +1,149 @@
+{
+  "experiment": "CatBoost and LightGBM direct-price and delta-price OOF",
+  "data": {
+    "train_rows": 50732,
+    "holdout_rows": 12683,
+    "random_state": 42,
+    "n_splits": 5,
+    "shuffle": true,
+    "train_appid_sha256": "ea240dd0c3089ac87deb67b89f6cfadc63db92327dac3ccdf5926708bf6634c8",
+    "holdout_appid_sha256": "95ee9ec12fd04af4531a3014d177f2959a1fc47cfc8cf6e9d0de9c7e1685f213",
+    "holdout_target_evaluated": false,
+    "input_columns": [
+      "price_2024",
+      "release_date",
+      "required_age",
+      "dlc_count",
+      "achievements",
+      "windows",
+      "mac",
+      "linux",
+      "genres",
+      "categories",
+      "supported_languages",
+      "pct_pos_total",
+      "num_reviews_total",
+      "tags",
+      "developers",
+      "publishers",
+      "estimated_owners",
+      "peak_ccu",
+      "positive",
+      "negative",
+      "recommendations",
+      "metacritic_score",
+      "average_playtime_forever",
+      "median_playtime_forever",
+      "average_playtime_2weeks",
+      "median_playtime_2weeks",
+      "full_audio_languages",
+      "user_score"
+    ],
+    "existing_oof_protocol_signature": "7eb7819798276dcd6bc060b1592e08d92e8deb22cf2aaf47ffa142fe27990553"
+  },
+  "models": {
+    "CatBoost 직접 가격": {
+      "library": "catboost",
+      "library_version": "1.2.10",
+      "target_type": "price",
+      "parameters": {
+        "iterations": 300,
+        "depth": 6,
+        "learning_rate": 0.05,
+        "random_seed": 42,
+        "thread_count": 2,
+        "verbose": false,
+        "allow_writing_files": false,
+        "loss_function": "RMSE"
+      },
+      "status": "success",
+      "failures": [],
+      "pooled_oof_metrics": {
+        "r2": 0.7070870325443106,
+        "mae": 1.8083070876371536,
+        "rmse": 7.4982355053521355
+      }
+    },
+    "CatBoost 가격 변화량": {
+      "library": "catboost",
+      "library_version": "1.2.10",
+      "target_type": "delta",
+      "parameters": {
+        "iterations": 300,
+        "depth": 6,
+        "learning_rate": 0.05,
+        "random_seed": 42,
+        "thread_count": 2,
+        "verbose": false,
+        "allow_writing_files": false,
+        "loss_function": "RMSE"
+      },
+      "status": "success",
+      "failures": [],
+      "pooled_oof_metrics": {
+        "r2": 0.8202532419187195,
+        "mae": 1.6560757778843054,
+        "rmse": 5.873815628326098
+      }
+    },
+    "LightGBM 직접 가격": {
+      "library": "lightgbm",
+      "library_version": "4.7.0",
+      "target_type": "price",
+      "parameters": {
+        "n_estimators": 300,
+        "num_leaves": 31,
+        "learning_rate": 0.05,
+        "random_state": 42,
+        "n_jobs": 2,
+        "verbosity": -1,
+        "objective": "regression_l2"
+      },
+      "status": "success",
+      "failures": [],
+      "pooled_oof_metrics": {
+        "r2": 0.6748589248534198,
+        "mae": 1.797839901365025,
+        "rmse": 7.899974620901619
+      }
+    },
+    "LightGBM 가격 변화량": {
+      "library": "lightgbm",
+      "library_version": "4.7.0",
+      "target_type": "delta",
+      "parameters": {
+        "n_estimators": 300,
+        "num_leaves": 31,
+        "learning_rate": 0.05,
+        "random_state": 42,
+        "n_jobs": 2,
+        "verbosity": -1,
+        "objective": "regression_l2"
+      },
+      "status": "success",
+      "failures": [],
+      "pooled_oof_metrics": {
+        "r2": 0.8276550308141419,
+        "mae": 1.6913250976095136,
+        "rmse": 5.751605399028706
+      }
+    }
+  },
+  "existing_ensemble": {
+    "status": "validated_and_compared",
+    "pooled_oof_metrics": {
+      "r2": 0.835244612441141,
+      "mae": 1.6109135590987353,
+      "rmse": 5.6235374269673954
+    }
+  },
+  "runtime": {
+    "elapsed_seconds": 172.43318250006996,
+    "peak_memory_mib": 743.73828125
+  },
+  "output_shapes": {
+    "comparison_rows": 80,
+    "oof_rows": 50732,
+    "group_summary_rows": 50
+  }
+}
